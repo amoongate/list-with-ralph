@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- listing.html build: listing-detail-v13 -->
+<!-- listing.html build: listing-detail-v14 -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <meta charset="UTF-8">
 <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
@@ -418,7 +418,7 @@
   .l-quick b{font-family:var(--disp);font-style:normal;font-size:1.35rem;color:var(--cream);margin-right:.4em}
   .l-actions{display:flex;gap:14px;flex-wrap:wrap}
   .l-sec{padding:clamp(44px,7vh,86px) 0}
-  .gallery-sec{padding:clamp(32px,5vh,56px) 0}
+  .gallery-sec{padding:clamp(44px,7vh,86px) 0;border-top:1px solid var(--line)}
   .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:var(--maxw);margin:0 auto;padding:0 var(--pad)}
   .gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--cream-3);cursor:zoom-in;transition:opacity .3s}
   .gallery img:hover{opacity:.93}
@@ -519,10 +519,6 @@
   <div class="l-hero-inner" id="heroInner"></div>
 </section>
 
-<section class="l-sec gallery-sec" id="gallerySec" style="display:none">
-  <div class="gallery" id="gallery"></div>
-</section>
-
 <section class="l-sec specs-sec" id="specsSec">
   <div class="specs">
     <div class="spec-main reveal">
@@ -544,6 +540,11 @@
       </div>
     </aside>
   </div>
+</section>
+
+<section class="l-sec gallery-sec" id="gallerySec" style="display:none">
+  <div class="sec-head center reveal"><p class="eyebrow">See every room</p><h2 class="section-title">Photo <em>gallery</em>.</h2></div>
+  <div class="gallery" id="gallery"></div>
 </section>
 
 <section class="l-sec tour-sec" id="tourSec" style="display:none">
