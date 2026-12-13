@@ -1,0 +1,205 @@
+/* blog-render.js  (build: blog-render-v1)
+   One renderer for the blog, used in two places:
+   - in the browser by blog.html and blog-post.html
+   - on the server by api/post.js, so search engines get the full article
+   Posts are written in a small markdown subset:
+     ## Heading        (*word* makes it gold italic)
+     - bullet line
+     *italic*  **bold**  [link text](https://...)
+     [before-after]   places the before/after photos (sold stories)
+     [quote]          places the client quote (sold stories)
+*/
+(function (root) {
+  "use strict";
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function money(n) {
+    if (n === null || n === undefined || n === "") return "";
+    var v = Number(n);
+    return isNaN(v) ? "" : "$" + v.toLocaleString("en-US");
+  }
+  function inline(t) {
+    var s = esc(t);
+    s = s.replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/)[^)\s]+)\)/g, function (m, txt, url) {
+      return '<a href="' + url + '">' + txt + "</a>";
+    });
+    s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    return s;
+  }
+  function plain(t) {
+    return String(t == null ? "" : t).replace(/\*\*?([^*]+)\*\*?/g, "$1").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+  }
+  function blocks(text, slots) {
+    slots = slots || {};
+    var used = {};
+    var lines = String(text || "").replace(/\r/g, "").split("\n");
+    var out = [], para = [], list = [];
+    function flushPara() { if (para.length) { out.push("<p>" + inline(para.join(" ")) + "</p>"); para = []; } }
+    function flushList() { if (list.length) { out.push('<ul class="bullets">' + list.map(function (li) { return "<li>" + inline(li) + "</li>"; }).join("") + "</ul>"); list = []; } }
+    lines.forEach(function (raw) {
+      var l = raw.trim();
+      if (!l) { flushPara(); flushList(); return; }
+      var slot = l.match(/^\[(before-after|quote)\]$/i);
+      if (slot) {
+        flushPara(); flushList();
+        var k = slot[1].toLowerCase();
+        if (slots[k]) { out.push(slots[k]); used[k] = true; }
+        return;
+      }
+      var h = l.match(/^(#{2,3})\s+(.*)$/);
+      if (h) { flushPara(); flushList(); out.push("<h" + h[1].length + ">" + inline(h[2]) + "</h" + h[1].length + ">"); return; }
+      var b = l.match(/^[-*]\s+(.*)$/);
+      if (b && !/^\*[^*]+\*/.test(l)) { flushPara(); list.push(b[1]); return; }
+      flushList(); para.push(l);
+    });
+    flushPara(); flushList();
+    Object.keys(slots).forEach(function (k) { if (slots[k] && !used[k]) out.push(slots[k]); });
+    return out.join("\n");
+  }
+
+  var STATUS = { soon: "Coming Soon", active: "For Sale", pending: "Pending", sold: "Sold" };
+  function listingImg(l) {
+    return (l && (l.hero_image || (l.gallery && l.gallery[0] && l.gallery[0].url))) || "";
+  }
+  function postImg(p, listing) {
+    return p.cover_image || listingImg(listing) || "";
+  }
+  function photo(url, cls, label) {
+    return url
+      ? '<div class="' + cls + '"><img src="' + esc(url) + '" alt="' + esc(label || "") + '" loading="lazy" onerror="this.style.opacity=0"></div>'
+      : '<div class="' + cls + ' noimg"></div>';
+  }
+  function typeTag(p) {
+    return p.type === "story"
+      ? '<span class="tag sold">Sold Story</span>'
+      : '<span class="tag nbhd">Neighborhood Guide</span>';
+  }
+  function dateTxt(d) {
+    if (!d) return "";
+    try { return new Date(d).toLocaleDateString("en-US", { month: "short", year: "numeric" }); } catch (e) { return ""; }
+  }
+  function metaLine(p) {
+    return [p.neighborhood, p.city].filter(Boolean).join(" · ");
+  }
+
+  /* ---------- cards ---------- */
+  function card(p, img) {
+    return '<a class="card" href="/blog/' + encodeURIComponent(p.slug) + '">' +
+      photo(img || p.cover_image, "cimg", plain(p.title)) +
+      '<div class="cb"><span>' + typeTag(p) + "</span>" +
+      "<h3>" + inline(p.title) + "</h3>" +
+      (p.excerpt ? "<p>" + esc(p.excerpt) + "</p>" : "<p></p>") +
+      '<div class="meta">' + esc(metaLine(p)) + "</div></div></a>";
+  }
+  function featured(p, img) {
+    return '<a class="feat" href="/blog/' + encodeURIComponent(p.slug) + '">' +
+      photo(img || p.cover_image, "fimg", plain(p.title)) +
+      '<div class="fb"><span>' + typeTag(p) + "</span>" +
+      "<h2>" + inline(p.title) + "</h2>" +
+      (p.excerpt ? '<p class="fx">' + esc(p.excerpt) + "</p>" : "") +
+      '<div class="meta">' + esc([metaLine(p), dateTxt(p.published_at)].filter(Boolean).join(" · ")) + "</div>" +
+      '<span class="more">' + (p.type === "story" ? "Read the story" : "Read the guide") + " &rarr;</span></div></a>";
+  }
+  function listingCard(l) {
+    var price = l.status === "sold" ? (money(l.sold_price) || "Sold") : money(l.price);
+    var specs = [l.beds ? l.beds + " bd" : "", l.baths ? l.baths + " ba" : "", l.sqft ? Number(l.sqft).toLocaleString("en-US") + " sq ft" : ""].filter(Boolean).join(" · ");
+    return '<a class="card lcard" href="/listings/' + encodeURIComponent(l.slug) + '">' +
+      '<div class="cimg-wrap">' + photo(listingImg(l), "cimg", l.address) +
+      '<span class="lbadge ' + (l.status === "sold" ? "sold" : "") + '">' + esc(l.status_label || STATUS[l.status] || "") + "</span></div>" +
+      '<div class="cb"><h3>' + esc(l.address) + "</h3>" +
+      (price ? '<div class="price">' + esc(price) + "</div>" : "") +
+      '<div class="meta">' + esc(specs) + "</div></div></a>";
+  }
+
+  /* ---------- full post ---------- */
+  function renderPost(p, ctx) {
+    ctx = ctx || {};
+    var L = ctx.listing || null;
+    var isStory = p.type === "story";
+    var img = postImg(p, L);
+    var hood = p.neighborhood || "";
+    var h = [];
+
+    // hero
+    var sub = p.subtitle || "";
+    if (isStory && L && !sub) {
+      sub = [[L.community || hood, L.city || p.city].filter(Boolean).join(", "),
+        L.beds ? L.beds + " beds" : "", L.baths ? L.baths + " baths" : "",
+        L.sqft ? Number(L.sqft).toLocaleString("en-US") + " sq ft" : ""].filter(Boolean).join(" · ");
+    }
+    h.push('<section class="phero">' + photo(img, "pimg", plain(p.title)) +
+      '<div class="pwrap"><div class="crumb"><a href="/blog">Blog</a> &nbsp;/&nbsp; <a href="/blog?type=' + (isStory ? "story" : "guide") + '">' + (isStory ? "Sold Stories" : "Neighborhood Guides") + "</a></div>" +
+      typeTag(p) + "<h1>" + inline(p.title) + "</h1>" +
+      (sub ? '<div class="psub">' + esc(sub) + "</div>" : "") + "</div></section>");
+
+    if (isStory) {
+      var res = [];
+      if (money(p.sold_price)) res.push([money(p.sold_price), "Sold price"]);
+      if (p.days_on_market || p.days_on_market === 0) res.push([String(p.days_on_market), "Days on market"]);
+      if (p.offers || p.offers === 0) res.push([String(p.offers), "Offers received"]);
+      if (p.pct_of_list) res.push([Number(p.pct_of_list) + "%", "Of list price"]);
+      if (res.length) {
+        h.push('<section class="results"><div class="pwrap rgrid n' + res.length + '">' +
+          res.map(function (r) { return '<div class="res"><div class="n">' + esc(r[0]) + '</div><div class="l">' + r[1] + "</div></div>"; }).join("") +
+          "</div></section>");
+      }
+      var ba = (p.before_image || p.after_image)
+        ? '<div class="ba">' + photo(p.before_image, "baimg", "Before") + photo(p.after_image, "baimg", "After") + '</div><div class="ba-lab"><span>Before</span><span>After</span></div>'
+        : "";
+      var q = p.quote
+        ? '<blockquote class="quote"><p>“' + esc(p.quote) + '”</p>' + (p.quote_name ? '<div class="who">' + esc(p.quote_name) + "</div>" : "") + "</blockquote>"
+        : "";
+      var aside = "";
+      if (L) {
+        var facts = [
+          ["Neighborhood", L.community || hood], ["City", L.city || p.city],
+          ["Beds / Baths", (L.beds || "") + (L.baths ? " / " + L.baths : "")],
+          ["Square feet", L.sqft ? Number(L.sqft).toLocaleString("en-US") : ""]
+        ].filter(function (f) { return f[1]; });
+        aside = '<aside class="side">' + photo(listingImg(L), "simg", L.address) +
+          '<div class="sb"><p class="eyebrow">The home</p><h4>' + esc(L.address) + "</h4>" +
+          facts.map(function (f) { return '<div class="fact"><span>' + f[0] + "</span><span>" + esc(f[1]) + "</span></div>"; }).join("") +
+          '<a class="btn gold" href="/listings/' + encodeURIComponent(L.slug) + '">View the listing &rarr;</a></div></aside>';
+      }
+      h.push('<section class="story' + (aside ? "" : " solo") + '"><div class="prose">' +
+        blocks(p.body, { "before-after": ba, quote: q }) + "</div>" + aside + "</section>");
+      h.push('<section class="pcta"><p class="eyebrow">Thinking of selling?</p><h2>Let\'s write <em>your</em> story.</h2>' +
+        "<p>Start with a free consultation or find out what your home is worth today.</p>" +
+        '<div class="btns"><a class="btn gold" href="/contact">Free Consultation &rarr;</a><a class="btn ghost on-dark" href="/home-valuation">Home Valuation &rarr;</a></div></section>');
+    } else {
+      var qf = [["City", p.city], ["Homes", p.fact_homes], [p.fact_median_label || "Median sale", p.fact_median], ["HOA, typical", p.fact_hoa]]
+        .filter(function (f) { return f[1]; });
+      if (qf.length) {
+        h.push('<section class="quick"><div class="pwrap qgrid n' + qf.length + '">' +
+          qf.map(function (f) { return '<div class="q"><div class="l">' + esc(f[0]) + '</div><div class="v">' + esc(f[1]) + "</div></div>"; }).join("") +
+          "</div></section>");
+      }
+      h.push('<section class="hood"><div class="prose">' + blocks(p.body) +
+        (p.sources_note ? '<p class="src">' + esc(p.sources_note) + "</p>" : "") +
+        (p.ralph_take ? '<div class="take"><p class="eyebrow">Ralph\'s take</p><p class="tq">“' + esc(p.ralph_take) + "”</p></div>" : "") +
+        "</div></section>");
+      var homes = ctx.homes || [], stories = ctx.stories || [];
+      if (homes.length || stories.length) {
+        h.push('<section class="homes"><div class="pwrap"><div class="head"><h2>Ralph\'s homes in <em>' + esc(hood) + "</em></h2></div>" +
+          '<div class="hgrid">' + homes.map(listingCard).join("") +
+          stories.map(function (s) { return card(s, s._img); }).join("") + "</div></div></section>");
+      }
+      h.push('<section class="pcta"><p class="eyebrow">Own a home in ' + esc(hood || "the area") + "?</p>" +
+        "<h2>What's your <em>" + esc(hood || "home") + "</em>" + (hood ? " home" : "") + " worth?</h2>" +
+        "<p>Get a valuation based on real recent sales nearby, reviewed personally by Ralph.</p>" +
+        '<div class="btns"><a class="btn gold" href="/home-valuation">Home Valuation &rarr;</a><a class="btn ghost on-dark" href="/contact">Free Consultation &rarr;</a></div></section>');
+    }
+
+    var title = plain(p.title).replace(/\.\s*$/, "");
+    var desc = p.excerpt || p.subtitle || "";
+    return { html: h.join("\n"), title: title, desc: desc, img: img };
+  }
+
+  var api = { esc: esc, money: money, inline: inline, plain: plain, blocks: blocks, card: card, featured: featured, listingCard: listingCard, renderPost: renderPost, listingImg: listingImg };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.BlogRender = api;
+})(typeof window !== "undefined" ? window : this);

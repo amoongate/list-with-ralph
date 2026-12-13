@@ -2,6 +2,13 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/listings/:slug", "destination": "/api/listing?slug=:slug" }
+    {
+      "source": "/listings/:slug",
+      "destination": "/api/listing?slug=:slug"
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/api/post?slug=:slug"
+    }
   ]
 }
