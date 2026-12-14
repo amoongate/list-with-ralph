@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- admin.html build: cms-live-v26 -->
+<!-- admin.html build: cms-live-v27-seller-tips -->
 <meta charset="utf-8">
 <link rel="icon" href="/favicon-admin.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-admin-32.png" sizes="32x32" type="image/png">
@@ -331,6 +331,7 @@
   .bp-type{display:inline-block;font-family:var(--util);font-size:.55rem;letter-spacing:.14em;text-transform:uppercase;padding:.3em .6em;margin-right:6px;vertical-align:middle}
   .bp-type.story{background:var(--gold);color:var(--ink)}
   .bp-type.guide{background:#2e6b3f;color:#eaf3ec}
+  .bp-type.seller{background:#1A1A1A;color:#C9A961}
 </style>
 </head>
 <body>
@@ -434,6 +435,7 @@
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button class="btn gold" onclick="openPost(null,'story')">+ Sold story</button>
         <button class="btn gold" onclick="openPost(null,'guide')">+ Neighborhood guide</button>
+        <button class="btn gold" onclick="openPost(null,'seller')">+ Seller tips</button>
       </div>
     </div>
     <div id="blogList"></div>
@@ -579,7 +581,7 @@
     <button class="x" onclick="closeBlogDrawer()" aria-label="Close">&times;</button>
   </div>
   <div class="ed-body" id="bpBody">
-    <div class="fld"><label>Type</label><select id="bp_type" onchange="bpTypeChanged()"><option value="story">Sold story</option><option value="guide">Neighborhood guide</option></select></div>
+    <div class="fld"><label>Type</label><select id="bp_type" onchange="bpTypeChanged()"><option value="story">Sold story</option><option value="guide">Neighborhood guide</option><option value="seller">Seller tips article</option></select></div>
     <div class="fld"><label>Title (put *stars* around words to make them gold italic)</label><input id="bp_title" type="text" oninput="bpAutoSlug()"></div>
     <div class="fld"><label>Web address: listwithralph.com/blog/<b id="bp_slugshow"></b></label><input id="bp_slug" type="text" oninput="bpSlugTouched=true;bpShowSlug()"></div>
     <div class="fld"><label>Subtitle (under the title; stories fill this from the listing if left blank)</label><input id="bp_subtitle" type="text"></div>
@@ -612,6 +614,7 @@
     </div>
 
     <div id="bpGuide">
+      <div id="bpFacts">
       <p class="bp-sec">Neighborhood quick facts</p>
       <div class="fld"><label>Homes</label><input id="bp_fact_homes" type="text" placeholder="One and two story"></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">
@@ -619,6 +622,7 @@
         <div class="fld"><label>Price</label><input id="bp_fact_median" type="text" placeholder="$642,500"></div>
       </div>
       <div class="fld"><label>HOA</label><input id="bp_fact_hoa" type="text" placeholder="About $77 a month"></div>
+      </div>
       <div class="fld"><label>Ralph's take</label><textarea id="bp_ralph_take" rows="3"></textarea></div>
       <div class="fld"><label>Sources note (small print under the article)</label><input id="bp_sources_note" type="text"></div>
     </div>
@@ -1980,6 +1984,7 @@ let bpUploadTarget = null;
 
 const BP_TEMPLATES = {
   story: "## Where the sellers *started*\n\nWhat was going on when they called you: their timeline, their goals, and what the home needed.\n\n## The *plan*\n\nHow you priced it and why.\n\n- Repairs or updates\n- Staging and photography\n- Marketing\n\n[before-after]\n\n## What went *right*\n\nThe turning points: showings, the offer that stood out, the negotiation, escrow.\n\n[quote]\n\n## The *result*\n\nOne closing paragraph.",
+  seller: "## Why it *matters*\n\nA short intro: what this step does for the sale.\n\n## What to *do*\n\n- Step one\n- Step two\n- Step three\n\n## Ralph's pro *tip*\n\nOne practical tip.",
   guide: "## The *neighborhood*\n\nAn overview: layout, home styles and ages, community amenities.\n\n## Nearby\n\n- Parks and trails\n- Shopping and dining\n- Freeway access\n\n## The market *right now*\n\nRecent sales, how fast homes are selling, and what buyers respond to."
 };
 
@@ -2000,7 +2005,7 @@ function renderBlog(){
     <div class="row ${p.published?'':'is-hidden'}">
       <div class="rmeta" style="min-width:0">
         <div class="addr">${bpEsc(bpPlain(p.title))}${p.published?'':'<span class="hidden-tag">Draft</span>'}</div>
-        <div class="city"><span class="bp-type ${p.type}">${p.type==='story'?'Sold story':'Neighborhood guide'}</span> ${bpEsc([p.neighborhood,p.city].filter(Boolean).join(" · "))}</div>
+        <div class="city"><span class="bp-type ${p.type}">${p.type==='story'?'Sold story':(p.type==='seller'?'Seller tips':'Neighborhood guide')}</span> ${bpEsc([p.neighborhood,p.city].filter(Boolean).join(" · "))}</div>
         <div class="specs">${p.published && p.published_at ? 'Published '+new Date(p.published_at).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) : 'Not published'}</div>
       </div>
       <div class="ractions">
@@ -2023,12 +2028,13 @@ function bpAutoSlug(){
 function bpTypeChanged(){
   const t = $("#bp_type").value;
   $("#bpStory").style.display = t==="story" ? "" : "none";
-  $("#bpGuide").style.display = t==="guide" ? "" : "none";
+  $("#bpGuide").style.display = (t==="guide" || t==="seller") ? "" : "none";
+  $("#bpFacts").style.display = t==="guide" ? "" : "none";
   $("#bpSlotHelp").style.display = t==="story" ? "" : "none";
   $("#bp_coverhint").textContent = t==="story" ? "(optional; uses the listing's main photo if empty)" : "";
   if(!editingPost){
     const body = $("#bp_body").value.trim();
-    if(!body || body===BP_TEMPLATES.story || body===BP_TEMPLATES.guide) $("#bp_body").value = BP_TEMPLATES[t];
+    if(!body || body===BP_TEMPLATES.story || body===BP_TEMPLATES.guide || body===BP_TEMPLATES.seller) $("#bp_body").value = BP_TEMPLATES[t];
   }
 }
 function bpRenderImg(field){
@@ -2064,7 +2070,7 @@ function openPost(id, type){
   editingPost = p ? p.id : null;
   bpSlugTouched = !!p;
   const t = p ? p.type : (type || "story");
-  $("#bpTitle").textContent = p ? "Edit post" : (t==="story" ? "New sold story" : "New neighborhood guide");
+  $("#bpTitle").textContent = p ? "Edit post" : (t==="story" ? "New sold story" : (t==="seller" ? "New seller tips article" : "New neighborhood guide"));
   $("#bp_type").value = t;
   bpSet("bp_title", p&&p.title); bpSet("bp_slug", p&&p.slug); bpSet("bp_subtitle", p&&p.subtitle);
   bpSet("bp_excerpt", p&&p.excerpt); bpSet("bp_neighborhood", p&&p.neighborhood); bpSet("bp_city", p&&p.city);
@@ -2121,8 +2127,8 @@ async function savePost(){
     fact_median_label: type==="guide" ? (bpGet("bp_fact_median_label")||null) : null,
     fact_median: type==="guide" ? (bpGet("bp_fact_median")||null) : null,
     fact_hoa: type==="guide" ? (bpGet("bp_fact_hoa")||null) : null,
-    ralph_take: type==="guide" ? (bpGet("bp_ralph_take")||null) : null,
-    sources_note: type==="guide" ? (bpGet("bp_sources_note")||null) : null,
+    ralph_take: (type==="guide" || type==="seller") ? (bpGet("bp_ralph_take")||null) : null,
+    sources_note: (type==="guide" || type==="seller") ? (bpGet("bp_sources_note")||null) : null,
     published,
     published_at: published ? ((prev && prev.published_at) || new Date().toISOString()) : (prev ? prev.published_at : null),
     updated_at: new Date().toISOString()

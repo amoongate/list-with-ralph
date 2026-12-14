@@ -1,4 +1,4 @@
-/* blog-render.js  (build: blog-render-v1)
+/* blog-render.js  (build: blog-render-v2-seller-tips)
    One renderer for the blog, used in two places:
    - in the browser by blog.html and blog-post.html
    - on the server by api/post.js, so search engines get the full article
@@ -73,11 +73,13 @@
       ? '<div class="' + cls + '"><img src="' + esc(url) + '" alt="' + esc(label || "") + '" loading="lazy" onerror="this.style.opacity=0"></div>'
       : '<div class="' + cls + ' noimg"></div>';
   }
-  function typeTag(p) {
-    return p.type === "story"
-      ? '<span class="tag sold">Sold Story</span>'
-      : '<span class="tag nbhd">Neighborhood Guide</span>';
-  }
+  var TYPES = {
+    story: { tag: '<span class="tag sold">Sold Story</span>', crumb: "Sold Stories", more: "Read the story" },
+    guide: { tag: '<span class="tag nbhd">Neighborhood Guide</span>', crumb: "Neighborhood Guides", more: "Read the guide" },
+    seller: { tag: '<span class="tag tips">Seller Tips</span>', crumb: "Seller Tips", more: "Read the article" }
+  };
+  function typeInfo(p) { return TYPES[p.type] || TYPES.guide; }
+  function typeTag(p) { return typeInfo(p).tag; }
   function dateTxt(d) {
     if (!d) return "";
     try { return new Date(d).toLocaleDateString("en-US", { month: "short", year: "numeric" }); } catch (e) { return ""; }
@@ -102,7 +104,7 @@
       "<h2>" + inline(p.title) + "</h2>" +
       (p.excerpt ? '<p class="fx">' + esc(p.excerpt) + "</p>" : "") +
       '<div class="meta">' + esc([metaLine(p), dateTxt(p.published_at)].filter(Boolean).join(" · ")) + "</div>" +
-      '<span class="more">' + (p.type === "story" ? "Read the story" : "Read the guide") + " &rarr;</span></div></a>";
+      '<span class="more">' + typeInfo(p).more + " &rarr;</span></div></a>";
   }
   function listingCard(l) {
     var price = l.status === "sold" ? (money(l.sold_price) || "Sold") : money(l.price);
@@ -120,6 +122,8 @@
     ctx = ctx || {};
     var L = ctx.listing || null;
     var isStory = p.type === "story";
+    var isSeller = p.type === "seller";
+    var tInfo = typeInfo(p);
     var img = postImg(p, L);
     var hood = p.neighborhood || "";
     var h = [];
@@ -132,7 +136,7 @@
         L.sqft ? Number(L.sqft).toLocaleString("en-US") + " sq ft" : ""].filter(Boolean).join(" · ");
     }
     h.push('<section class="phero">' + photo(img, "pimg", plain(p.title)) +
-      '<div class="pwrap"><div class="crumb"><a href="/blog">Blog</a> &nbsp;/&nbsp; <a href="/blog?type=' + (isStory ? "story" : "guide") + '">' + (isStory ? "Sold Stories" : "Neighborhood Guides") + "</a></div>" +
+      '<div class="pwrap"><div class="crumb"><a href="/blog">Blog</a> &nbsp;/&nbsp; <a href="/blog?type=' + (TYPES[p.type] ? p.type : "guide") + '">' + tInfo.crumb + "</a></div>" +
       typeTag(p) + "<h1>" + inline(p.title) + "</h1>" +
       (sub ? '<div class="psub">' + esc(sub) + "</div>" : "") + "</div></section>");
 
@@ -170,6 +174,14 @@
       h.push('<section class="pcta"><p class="eyebrow">Thinking of selling?</p><h2>Let\'s write <em>your</em> story.</h2>' +
         "<p>Start with a free consultation or find out what your home is worth today.</p>" +
         '<div class="btns"><a class="btn gold" href="/contact">Free Consultation &rarr;</a><a class="btn ghost on-dark" href="/home-valuation">Home Valuation &rarr;</a></div></section>');
+    } else if (isSeller) {
+      h.push('<section class="hood"><div class="prose">' + blocks(p.body) +
+        (p.sources_note ? '<p class="src">' + esc(p.sources_note) + "</p>" : "") +
+        (p.ralph_take ? '<div class="take"><p class="eyebrow">Ralph\'s take</p><p class="tq">“' + esc(p.ralph_take) + "”</p></div>" : "") +
+        "</div></section>");
+      h.push('<section class="pcta"><p class="eyebrow">Getting ready to sell?</p><h2>Let\'s make a <em>plan</em> for your home.</h2>' +
+        "<p>Start with a free walkthrough. Ralph will show you which repairs and updates are worth making, and which you can skip.</p>" +
+        '<div class="btns"><a class="btn gold" href="/contact">Free Consultation &rarr;</a><a class="btn ghost on-dark" href="/repair-before-you-sell">Repair Before You Sell &rarr;</a></div></section>');
     } else {
       var qf = [["City", p.city], ["Homes", p.fact_homes], [p.fact_median_label || "Median sale", p.fact_median], ["HOA, typical", p.fact_hoa]]
         .filter(function (f) { return f[1]; });
