@@ -1,4 +1,4 @@
-// api/post.js  (build: blog-post-api-v1)
+// api/post.js  (build: blog-post-api-v2)
 // Serves /blog/<slug> fully rendered on the server, so search engines read the
 // whole article and texted or shared links show the post's photo and title.
 // Uses the same blog-render.js the browser uses, so both always match.
@@ -90,6 +90,6 @@ export default async function handler(req, res) {
   }
 
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=86400");
+  res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
   res.status(status).send(html);
 }
