@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- blog build: blog-index-v2-seller-tips -->
+<!-- blog build: blog-index-v3-feat-shape -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <meta charset="UTF-8">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -495,7 +495,8 @@
   .bl-body{background:var(--cream);padding:0 0 clamp(60px,10vh,110px)}
   .bl-wrap{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad)}
   .feat{display:grid;grid-template-columns:1.25fr 1fr;margin-top:clamp(36px,6vh,60px);background:#fff;border:1px solid var(--line);color:var(--ink)}
-  .feat .fimg{min-height:380px}
+  .feat .fimg{position:relative;aspect-ratio:4/3;min-height:0}
+  .feat .fimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .feat .fb{padding:clamp(24px,4vw,44px);display:flex;flex-direction:column;justify-content:center}
   .feat h2{font-family:var(--disp);font-weight:700;font-size:clamp(1.6rem,3vw,2.3rem);line-height:1.1;margin:.5em 0 .4em}
   .feat h2 em{font-style:italic;color:var(--gold-deep)}
@@ -504,7 +505,7 @@
   .bl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:26px}
   .bl-empty{text-align:center;padding:clamp(50px,9vh,90px) 20px;color:var(--ink-soft)}
   .bl-empty h3{font-family:var(--disp);font-size:1.6rem;color:var(--ink);margin-bottom:.4em}
-  @media(max-width:900px){.feat{grid-template-columns:1fr}.feat .fimg{min-height:240px}.bl-grid{grid-template-columns:1fr 1fr}}
+  @media(max-width:900px){.feat{grid-template-columns:1fr}.feat .fimg{min-height:0}.bl-grid{grid-template-columns:1fr 1fr}}
   @media(max-width:600px){.bl-grid{grid-template-columns:1fr}}
 </style>
 </head>
