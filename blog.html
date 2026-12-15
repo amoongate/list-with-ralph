@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- blog build: blog-index-v3-feat-shape -->
+<!-- blog build: blog-index-v4-cover-focus -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <meta charset="UTF-8">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -10,7 +10,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blog | Ralph Richardson</title>
-<meta name="description" content="Sold stories and neighborhood guides from Ralph Richardson: how real Inland Empire homes sold, and a closer look at the neighborhoods he knows best.">
+<meta name="description" content="Sold stories, neighborhood guides and seller tips from Ralph Richardson: how real homes sold, a closer look at the Inland Empire neighborhoods he knows best, and practical tips for getting your home ready to sell.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
@@ -539,8 +539,8 @@
   <div class="hero-bg"></div>
   <div class="hero-inner">
     <p class="eyebrow reveal-load d1">Blog</p>
-    <h1 class="reveal-load d2">Sold stories and <em>neighborhood guides</em>.</h1>
-    <p class="lede reveal-load d3" style="color:rgba(245,241,234,.82);max-width:58ch">How real homes sold, what made the difference, and a closer look at the Inland Empire neighborhoods Ralph knows best.</p>
+    <h1 class="reveal-load d2">Sold stories, neighborhood guides and <em>seller tips</em>.</h1>
+    <p class="lede reveal-load d3" style="color:rgba(245,241,234,.82);max-width:58ch">How real homes sold, a closer look at the Inland Empire neighborhoods Ralph knows best, and practical tips for getting your home ready to sell.</p>
   </div>
 </section>
 <section class="bl-filters" id="blFilters" style="display:none">
@@ -671,7 +671,7 @@
     var el = document.getElementById("blList");
     if(!items.length){
       el.innerHTML = '<div class="bl-empty"><h3>' + (POSTS.length ? "Nothing here yet." : "New stories and guides are on the way.") + '</h3><p>' +
-        (POSTS.length ? 'Try another filter, or <a href="/blog" style="color:var(--gold-deep);border-bottom:1px solid var(--gold)">see everything</a>.' : "Check back soon for sold stories and neighborhood guides.") + '</p></div>';
+        (POSTS.length ? 'Try another filter, or <a href="/blog" style="color:var(--gold-deep);border-bottom:1px solid var(--gold)">see everything</a>.' : "Check back soon for sold stories, neighborhood guides and seller tips.") + '</p></div>';
       return;
     }
     var first = items[0], rest = items.slice(1);
@@ -688,7 +688,7 @@
   });
   (async function(){
     try{
-      var res = await SB.from("posts").select("slug,type,title,excerpt,neighborhood,city,cover_image,listing_slug,published_at")
+      var res = await SB.from("posts").select("slug,type,title,excerpt,neighborhood,city,cover_image,cover_focus,listing_slug,published_at")
         .eq("published", true).order("published_at", {ascending:false});
       if(res.error) throw res.error;
       POSTS = res.data || [];

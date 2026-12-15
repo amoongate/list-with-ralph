@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- admin.html build: cms-live-v29-take-photo -->
+<!-- admin.html build: cms-live-v30-cover-focus -->
 <meta charset="utf-8">
 <link rel="icon" href="/favicon-admin.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-admin-32.png" sizes="32x32" type="image/png">
@@ -329,7 +329,19 @@
   .bp-img{border:1px dashed var(--line);background:var(--cream-2);padding:8px}
   .bp-img img{width:100%;max-height:180px;object-fit:cover;display:block;margin-bottom:8px}
   .bp-empty{font-family:var(--util);font-size:.68rem;letter-spacing:.08em;color:var(--taupe);padding:10px 2px}
-  .bp-imgbtns{display:flex;gap:8px}
+  .bp-imgbtns{display:flex;gap:8px;flex-wrap:wrap}
+  .bp-focus{position:relative;display:inline-block;max-width:100%;cursor:crosshair;margin-bottom:6px;line-height:0}
+  .bp-img .bp-focus img{display:block;width:auto;height:auto;max-width:100%;max-height:260px;margin:0;object-fit:fill}
+  .bp-dot{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid #fff;
+    box-shadow:0 0 0 2px var(--gold-deep),0 1px 6px rgba(0,0,0,.5);pointer-events:none}
+  .bp-fprev{display:flex;gap:10px;align-items:flex-end;margin:6px 0 10px;flex-wrap:wrap}
+  .bp-fp{display:flex;flex-direction:column;gap:4px}
+  .bp-fp span{display:block;overflow:hidden;background:var(--cream-3);border:1px solid var(--line)}
+  .bp-img .bp-fp img{width:100%;height:100%;max-height:none;margin:0;object-fit:cover}
+  .bp-fp small{font-family:var(--util);font-size:.6rem;letter-spacing:.08em;color:var(--taupe)}
+  .bp-fp.card span{width:120px;aspect-ratio:4/3}
+  .bp-fp.wide span{width:190px;aspect-ratio:21/9}
+  .bp-fp.tall span{width:62px;aspect-ratio:2/3}
   .bp-type{display:inline-block;font-family:var(--util);font-size:.55rem;letter-spacing:.14em;text-transform:uppercase;padding:.3em .6em;margin-right:6px;vertical-align:middle}
   .bp-type.story{background:var(--gold);color:var(--ink)}
   .bp-type.guide{background:#2e6b3f;color:#eaf3ec}
@@ -467,7 +479,7 @@
   <!-- ===== BLOG VIEW ===== -->
   <div id="blogView" style="display:none">
     <div class="viewhead">
-      <div><p class="eyebrow">Sold stories and neighborhood guides</p><h1>Your <em>blog</em>.</h1></div>
+      <div><p class="eyebrow">Sold stories, neighborhood guides and seller tips</p><h1>Your <em>blog</em>.</h1></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button class="btn gold" onclick="openPost(null,'story')">+ Sold story</button>
         <button class="btn gold" onclick="openPost(null,'guide')">+ Neighborhood guide</button>
@@ -2049,6 +2061,7 @@ let POSTS = [];
 let editingPost = null;
 let bpSlugTouched = false;
 let bpImgs = {cover_image:"", before_image:"", after_image:""};
+let bpFocus = "";   // cover focus point, "X% Y%", empty means centered
 let bpUploadTarget = null;
 
 const BP_TEMPLATES = {
@@ -2110,10 +2123,39 @@ function bpTypeChanged(){
 function bpRenderImg(field){
   const box = $("#bp_"+field.replace("_image","")+"_box");
   const url = bpImgs[field];
+  if(field === "cover_image" && url){ bpRenderCover(box, url); return; }
   box.innerHTML = (url ? `<img src="${bpEsc(url)}" alt="">` : `<div class="bp-empty">No photo</div>`) +
     `<div class="bp-imgbtns"><button type="button" class="btn ghost sm" onclick="bpPick('${field}')">${url?'Replace':'Upload'}</button>` +
     (url ? `<button type="button" class="btn ghost sm" onclick="bpRecrop('${field}')">Crop</button>` : '') +
     (url ? `<button type="button" class="btn ghost sm" onclick="bpImgs['${field}']='';bpRenderImg('${field}')">Remove</button>` : '') + `</div>`;
+}
+/* cover photo with a focus point: tap the part of the photo that matters most */
+function bpFocusXY(){
+  const m = /^(\d{1,3})% (\d{1,3})%$/.exec(bpFocus || "");
+  return m ? [+m[1], +m[2]] : [50, 50];
+}
+function bpRenderCover(box, url){
+  const [x, y] = bpFocusXY(), pos = `${x}% ${y}%`, u = bpEsc(url);
+  box.innerHTML =
+    `<div class="bp-help">Tap the part of the photo that matters most. The blog page and the top of the article keep that part in view.</div>` +
+    `<div class="bp-focus" onclick="bpSetFocus(event)" title="Tap to set the focus point"><img src="${u}" alt=""><span class="bp-dot" style="left:${x}%;top:${y}%"></span></div>` +
+    `<div class="bp-fprev">` +
+      `<div class="bp-fp card"><span><img src="${u}" alt="" style="object-position:${pos}"></span><small>Blog page</small></div>` +
+      `<div class="bp-fp wide"><span><img src="${u}" alt="" style="object-position:${pos}"></span><small>Article on a computer</small></div>` +
+      `<div class="bp-fp tall"><span><img src="${u}" alt="" style="object-position:${pos}"></span><small>On a phone</small></div>` +
+    `</div>` +
+    `<div class="bp-imgbtns"><button type="button" class="btn ghost sm" onclick="bpPick('cover_image')">Replace</button>` +
+    `<button type="button" class="btn ghost sm" onclick="bpRecrop('cover_image')">Crop</button>` +
+    (bpFocus ? `<button type="button" class="btn ghost sm" onclick="bpFocus='';bpRenderImg('cover_image')">Center focus</button>` : '') +
+    `<button type="button" class="btn ghost sm" onclick="bpImgs['cover_image']='';bpFocus='';bpRenderImg('cover_image')">Remove</button></div>`;
+}
+function bpSetFocus(e){
+  const img = e.currentTarget.querySelector("img");
+  const r = img.getBoundingClientRect();
+  if(!r.width || !r.height) return;
+  const clamp = v => Math.max(0, Math.min(100, Math.round(v)));
+  bpFocus = `${clamp((e.clientX - r.left) / r.width * 100)}% ${clamp((e.clientY - r.top) / r.height * 100)}%`;
+  bpRenderImg("cover_image");
 }
 function bpPick(field){ bpUploadTarget = field; $("#bpFile").value = ""; $("#bpFile").click(); }
 async function bpUploadPicked(files){
@@ -2138,6 +2180,7 @@ async function bpUploadImage(field, src){
     const { error } = await sbUpload(path, item.blob);
     if(error) throw error;
     bpImgs[field] = sbPublicUrl(path);
+    if(field === "cover_image") bpFocus = "";   // new photo, start centered
   }catch(e){ toast("Upload failed: "+(e.message||e)); }
   bpRenderImg(field);
 }
@@ -2327,6 +2370,7 @@ function openPost(id, type){
   bpSet("bp_body", p ? p.body : "");
   $("#bp_published").checked = !!(p && p.published);
   bpImgs = {cover_image:(p&&p.cover_image)||"", before_image:(p&&p.before_image)||"", after_image:(p&&p.after_image)||""};
+  bpFocus = (p&&p.cover_focus)||"";
   ["cover_image","before_image","after_image"].forEach(bpRenderImg);
   bpTypeChanged(); bpShowSlug();
   const del = $("#bpDelete"); del.style.display = p ? "" : "none"; del.classList.remove("armed"); del.textContent = "Delete";
@@ -2359,7 +2403,8 @@ async function savePost(){
     type, title, slug,
     subtitle: bpGet("bp_subtitle")||null, excerpt: bpGet("bp_excerpt")||null,
     neighborhood: bpGet("bp_neighborhood")||null, city: bpGet("bp_city")||null,
-    cover_image: bpImgs.cover_image||null, body: $("#bp_body").value,
+    cover_image: bpImgs.cover_image||null, cover_focus: (bpImgs.cover_image && bpFocus) ? bpFocus : null,
+    body: $("#bp_body").value,
     listing_slug: type==="story" ? ($("#bp_listing").value||null) : null,
     sold_price: type==="story" ? bpNum("bp_sold_price") : null,
     days_on_market: type==="story" ? bpNum("bp_dom") : null,

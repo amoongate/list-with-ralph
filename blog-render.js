@@ -1,4 +1,4 @@
-/* blog-render.js  (build: blog-render-v3-take-photo)
+/* blog-render.js  (build: blog-render-v4-cover-focus)
    One renderer for the blog, used in two places:
    - in the browser by blog.html and blog-post.html
    - on the server by api/post.js, so search engines get the full article
@@ -68,9 +68,17 @@
   function postImg(p, listing) {
     return p.cover_image || listingImg(listing) || "";
   }
-  function photo(url, cls, label) {
+  // Cover focus point, saved as "X% Y%". Anything else is ignored.
+  function focusPos(f) {
+    var m = /^(\d{1,3}(?:\.\d{1,2})?)% (\d{1,3}(?:\.\d{1,2})?)%$/.exec(String(f || ""));
+    if (!m || +m[1] > 100 || +m[2] > 100) return "";
+    return m[1] + "% " + m[2] + "%";
+  }
+  function photo(url, cls, label, focus) {
+    var pos = focusPos(focus);
     return url
-      ? '<div class="' + cls + '"><img src="' + esc(url) + '" alt="' + esc(label || "") + '" loading="lazy" onerror="this.style.opacity=0"></div>'
+      ? '<div class="' + cls + '"><img src="' + esc(url) + '" alt="' + esc(label || "") + '"' +
+        (pos ? ' style="object-position:' + pos + '"' : "") + ' loading="lazy" onerror="this.style.opacity=0"></div>'
       : '<div class="' + cls + ' noimg"></div>';
   }
   var TYPES = {
@@ -91,7 +99,7 @@
   /* ---------- cards ---------- */
   function card(p, img) {
     return '<a class="card" href="/blog/' + encodeURIComponent(p.slug) + '">' +
-      photo(img || p.cover_image, "cimg", plain(p.title)) +
+      photo(img || p.cover_image, "cimg", plain(p.title), img ? "" : p.cover_focus) +
       '<div class="cb"><span>' + typeTag(p) + "</span>" +
       "<h3>" + inline(p.title) + "</h3>" +
       (p.excerpt ? "<p>" + esc(p.excerpt) + "</p>" : "<p></p>") +
@@ -99,7 +107,7 @@
   }
   function featured(p, img) {
     return '<a class="feat" href="/blog/' + encodeURIComponent(p.slug) + '">' +
-      photo(img || p.cover_image, "fimg", plain(p.title)) +
+      photo(img || p.cover_image, "fimg", plain(p.title), img ? "" : p.cover_focus) +
       '<div class="fb"><span>' + typeTag(p) + "</span>" +
       "<h2>" + inline(p.title) + "</h2>" +
       (p.excerpt ? '<p class="fx">' + esc(p.excerpt) + "</p>" : "") +
@@ -144,7 +152,7 @@
         L.beds ? L.beds + " beds" : "", L.baths ? L.baths + " baths" : "",
         L.sqft ? Number(L.sqft).toLocaleString("en-US") + " sq ft" : ""].filter(Boolean).join(" · ");
     }
-    h.push('<section class="phero">' + photo(img, "pimg", plain(p.title)) +
+    h.push('<section class="phero">' + photo(img, "pimg", plain(p.title), p.cover_image ? p.cover_focus : "") +
       '<div class="pwrap"><div class="crumb"><a href="/blog">Blog</a> &nbsp;/&nbsp; <a href="/blog?type=' + (TYPES[p.type] ? p.type : "guide") + '">' + tInfo.crumb + "</a></div>" +
       typeTag(p) + "<h1>" + inline(p.title) + "</h1>" +
       (sub ? '<div class="psub">' + esc(sub) + "</div>" : "") + "</div></section>");
