@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- admin.html build: cms-live-v30-cover-focus -->
+<!-- admin.html build: cms-live-v31-before-after-pairs -->
 <meta charset="utf-8">
 <link rel="icon" href="/favicon-admin.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-admin-32.png" sizes="32x32" type="image/png">
@@ -353,6 +353,13 @@
   .bp-fp.card span{width:120px;aspect-ratio:4/3}
   .bp-fp.wide span{width:190px;aspect-ratio:21/9}
   .bp-fp.tall span{width:62px;aspect-ratio:2/3}
+  .bp-pair{border:1px solid var(--line);background:#fff;padding:10px;margin-bottom:10px}
+  .bp-pairhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .bp-pairhead .bp-pairn{font-family:var(--util);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-deep);white-space:nowrap}
+  .bp-pairhead input{flex:1 1 180px;min-width:0}
+  .bp-pairbtns{display:flex;gap:6px}
+  .bp-pairgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .bp-side small{display:block;font-family:var(--util);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--taupe);margin-bottom:4px}
   .bp-type{display:inline-block;font-family:var(--util);font-size:.55rem;letter-spacing:.14em;text-transform:uppercase;padding:.3em .6em;margin-right:6px;vertical-align:middle}
   .bp-type.story{background:var(--gold);color:var(--ink)}
   .bp-type.guide{background:#2e6b3f;color:#eaf3ec}
@@ -406,7 +413,7 @@
     <button class="btn gold" onclick="login()">Sign in</button>
     <div class="pwerr" id="pwErr"></div>
   </div>
-  <div class="gatehint">Sign in with your Supabase admin account. &nbsp;build cms-live-v29-page-views</div>
+  <div class="gatehint">Sign in with your Supabase admin account. &nbsp;build cms-live-v31-before-after-pairs</div>
 </div>
 
 <div class="topbar">
@@ -672,9 +679,10 @@
       </div>
       <div class="fld"><label>Client quote (optional)</label><textarea id="bp_quote" rows="3"></textarea></div>
       <div class="fld"><label>Quote credit</label><input id="bp_quote_name" type="text" placeholder="Maria G. &middot; Google review"></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">
-        <div class="fld"><label>Before photo</label><div class="bp-img" id="bp_before_box"></div></div>
-        <div class="fld"><label>After photo</label><div class="bp-img" id="bp_after_box"></div></div>
+      <div class="fld"><label>Before and after photos</label>
+        <div class="bp-help">Add a pair for each room or spot you want to show. They appear in this order wherever <b>[before-after]</b> sits in the article.</div>
+        <div id="bp_pairs"></div>
+        <button type="button" class="btn ghost sm" onclick="bpAddPair()">+ Add another pair</button>
       </div>
     </div>
 
@@ -2131,7 +2139,8 @@ async function loadWebStats(){
 let POSTS = [];
 let editingPost = null;
 let bpSlugTouched = false;
-let bpImgs = {cover_image:"", before_image:"", after_image:""};
+let bpImgs = {cover_image:""};
+let bpPairs = [];   // before and after photo pairs: [{id, before, after, label}]
 let bpFocus = "";   // cover focus point, "X% Y%", empty means centered
 let bpUploadTarget = null;
 
@@ -2191,14 +2200,52 @@ function bpTypeChanged(){
   }
   bpCountWords();
 }
+/* photo fields: "cover_image", or "pair:<id>:before" / "pair:<id>:after" for a before and after pair */
+function bpPairOf(field){ const m = /^pair:([^:]+):(before|after)$/.exec(field); return m ? { pair: bpPairs.find(x => x.id === m[1]), side: m[2] } : null; }
+function bpImgGet(field){ const q = bpPairOf(field); return q ? ((q.pair && q.pair[q.side]) || "") : (bpImgs[field] || ""); }
+function bpImgSet(field, url){ const q = bpPairOf(field); if(q){ if(q.pair) q.pair[q.side] = url; } else bpImgs[field] = url; }
+function bpBox(field){ const q = bpPairOf(field); return q ? (q.pair ? $(`#bpp_${q.pair.id}_${q.side}`) : null) : $("#bp_"+field.replace("_image","")+"_box"); }
+let bpPairSeq = 0;
+function bpNewPair(x){ x = x || {}; return { id: "p" + (++bpPairSeq) + Math.random().toString(36).slice(2, 7), before: x.before || "", after: x.after || "", label: x.label || "" }; }
+function bpRenderPairs(){
+  if(!bpPairs.length) bpPairs.push(bpNewPair());
+  const n = bpPairs.length;
+  $("#bp_pairs").innerHTML = bpPairs.map((pr, i) => `
+    <div class="bp-pair">
+      <div class="bp-pairhead">
+        <span class="bp-pairn">Pair ${i+1}</span>
+        <input type="text" value="${bpEsc(pr.label)}" placeholder="Room or spot (optional), e.g. Kitchen" oninput="bpPairLabel('${pr.id}', this.value)">
+        <div class="bp-pairbtns">
+          ${i > 0 ? `<button type="button" class="btn ghost sm" title="Move up" onclick="bpMovePair('${pr.id}',-1)">&uarr;</button>` : ''}
+          ${i < n-1 ? `<button type="button" class="btn ghost sm" title="Move down" onclick="bpMovePair('${pr.id}',1)">&darr;</button>` : ''}
+          ${(n > 1 || pr.before || pr.after || pr.label) ? `<button type="button" class="btn ghost sm" onclick="bpRemovePair('${pr.id}')">Remove pair</button>` : ''}
+        </div>
+      </div>
+      <div class="bp-pairgrid">
+        <div class="bp-side"><small>Before</small><div class="bp-img" id="bpp_${pr.id}_before"></div></div>
+        <div class="bp-side"><small>After</small><div class="bp-img" id="bpp_${pr.id}_after"></div></div>
+      </div>
+    </div>`).join("");
+  bpPairs.forEach(pr => { bpRenderImg(`pair:${pr.id}:before`); bpRenderImg(`pair:${pr.id}:after`); });
+}
+function bpPairLabel(id, v){ const pr = bpPairs.find(x => x.id === id); if(pr) pr.label = v; }
+function bpAddPair(){ bpPairs.push(bpNewPair()); bpRenderPairs(); }
+function bpMovePair(id, d){
+  const i = bpPairs.findIndex(x => x.id === id), j = i + d;
+  if(i < 0 || j < 0 || j >= bpPairs.length) return;
+  [bpPairs[i], bpPairs[j]] = [bpPairs[j], bpPairs[i]];
+  bpRenderPairs();
+}
+function bpRemovePair(id){ bpPairs = bpPairs.filter(x => x.id !== id); bpRenderPairs(); }
 function bpRenderImg(field){
-  const box = $("#bp_"+field.replace("_image","")+"_box");
-  const url = bpImgs[field];
+  const box = bpBox(field);
+  if(!box) return;
+  const url = bpImgGet(field);
   if(field === "cover_image" && url){ bpRenderCover(box, url); return; }
   box.innerHTML = (url ? `<img src="${bpEsc(url)}" alt="">` : `<div class="bp-empty">No photo</div>`) +
     `<div class="bp-imgbtns"><button type="button" class="btn ghost sm" onclick="bpPick('${field}')">${url?'Replace':'Upload'}</button>` +
     (url ? `<button type="button" class="btn ghost sm" onclick="bpRecrop('${field}')">Crop</button>` : '') +
-    (url ? `<button type="button" class="btn ghost sm" onclick="bpImgs['${field}']='';bpRenderImg('${field}')">Remove</button>` : '') + `</div>`;
+    (url ? `<button type="button" class="btn ghost sm" onclick="bpImgSet('${field}','');bpRenderImg('${field}')">Remove</button>` : '') + `</div>`;
 }
 /* cover photo with a focus point: tap the part of the photo that matters most */
 function bpFocusXY(){
@@ -2237,20 +2284,20 @@ async function bpUploadPicked(files){
   await bpUploadImage(field, res.canvas || f);
 }
 async function bpRecrop(field){
-  const url = bpImgs[field]; if(!url) return;
+  const url = bpImgGet(field); if(!url) return;
   const res = await cropPhoto(url, field, true);
   if(!res || !res.canvas) return;
   await bpUploadImage(field, res.canvas);
 }
 async function bpUploadImage(field, src){
-  const box = $("#bp_"+field.replace("_image","")+"_box");
-  box.insertAdjacentHTML("beforeend", '<div class="bp-empty">Uploading...</div>');
+  const box = bpBox(field);
+  if(box) box.insertAdjacentHTML("beforeend", '<div class="bp-empty">Uploading...</div>');
   try{
     const item = (src instanceof HTMLCanvasElement) ? await canvasToItem(src) : await compress(src);
     const path = `blog/${crypto.randomUUID()}.webp`;
     const { error } = await sbUpload(path, item.blob);
     if(error) throw error;
-    bpImgs[field] = sbPublicUrl(path);
+    bpImgSet(field, sbPublicUrl(path));
     if(field === "cover_image") bpFocus = "";   // new photo, start centered
   }catch(e){ toast("Upload failed: "+(e.message||e)); }
   bpRenderImg(field);
@@ -2296,7 +2343,7 @@ function cropPhoto(src, field, existing){
       const round = field === "take_photo";
       cropRatio = field === "cover_image" ? NaN : (round ? 1 : 4/3);
       $("#cropTitle").textContent = existing ? "Crop this photo" : "Crop your photo";
-      $("#cropHint").textContent = (CROP_HINTS[field] || "") + (existing && !round ? " This crops the saved photo. To get back what was cut off, use Replace and pick the original." : "");
+      $("#cropHint").textContent = (CROP_HINTS[field] || (bpPairOf(field) ? CROP_HINTS.before_image : "")) + (existing && !round ? " This crops the saved photo. To get back what was cut off, use Replace and pick the original." : "");
       cropRenderRatios();
       $("#cropRatios").style.display = round ? "none" : "";
       $("#cropModal").classList.toggle("round", round);
@@ -2440,9 +2487,13 @@ function openPost(id, type){
   bpSet("bp_fact_hoa", p&&p.fact_hoa); bpSet("bp_ralph_take", p&&p.ralph_take); bpSet("bp_sources_note", p&&p.sources_note);
   bpSet("bp_body", p ? p.body : "");
   $("#bp_published").checked = !!(p && p.published);
-  bpImgs = {cover_image:(p&&p.cover_image)||"", before_image:(p&&p.before_image)||"", after_image:(p&&p.after_image)||""};
+  bpImgs = {cover_image:(p&&p.cover_image)||""};
+  const savedPairs = (p && Array.isArray(p.before_after)) ? p.before_after.filter(x => x && (x.before || x.after)) : [];
+  bpPairs = savedPairs.length ? savedPairs.map(bpNewPair)
+    : ((p && (p.before_image || p.after_image)) ? [bpNewPair({ before: p.before_image, after: p.after_image })] : []);
   bpFocus = (p&&p.cover_focus)||"";
-  ["cover_image","before_image","after_image"].forEach(bpRenderImg);
+  bpRenderImg("cover_image");
+  bpRenderPairs();
   bpTypeChanged(); bpShowSlug();
   const del = $("#bpDelete"); del.style.display = p ? "" : "none"; del.classList.remove("armed"); del.textContent = "Delete";
   $("#bpBody").scrollTop = 0;
@@ -2470,6 +2521,7 @@ async function savePost(){
   if(type==="story" && !$("#bp_listing").value && !bpImgs.cover_image){ toast("Pick the listing, or upload a cover photo."); return; }
   const prev = editingPost ? POSTS.find(x => x.id===editingPost) : null;
   const published = $("#bp_published").checked;
+  const pairs = type==="story" ? bpPairs.filter(x => x.before || x.after).map(x => ({ before: x.before||null, after: x.after||null, label: (x.label||"").trim() || null })) : [];
   const payload = {
     type, title, slug,
     subtitle: bpGet("bp_subtitle")||null, excerpt: bpGet("bp_excerpt")||null,
@@ -2483,8 +2535,9 @@ async function savePost(){
     pct_of_list: type==="story" ? bpNum("bp_pct") : null,
     quote: type==="story" ? (bpGet("bp_quote")||null) : null,
     quote_name: type==="story" ? (bpGet("bp_quote_name")||null) : null,
-    before_image: type==="story" ? (bpImgs.before_image||null) : null,
-    after_image: type==="story" ? (bpImgs.after_image||null) : null,
+    before_after: pairs,
+    before_image: pairs.length ? pairs[0].before : null,   // first pair also kept in the older columns
+    after_image: pairs.length ? pairs[0].after : null,
     fact_homes: type==="guide" ? (bpGet("bp_fact_homes")||null) : null,
     fact_median_label: type==="guide" ? (bpGet("bp_fact_median_label")||null) : null,
     fact_median: type==="guide" ? (bpGet("bp_fact_median")||null) : null,

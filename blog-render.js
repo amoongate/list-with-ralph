@@ -1,4 +1,4 @@
-/* blog-render.js  (build: blog-render-v6-quote-box)
+/* blog-render.js  (build: blog-render-v7-before-after-pairs)
    One renderer for the blog, used in two places:
    - in the browser by blog.html and blog-post.html
    - on the server by api/post.js, so search engines get the full article
@@ -6,7 +6,7 @@
      ## Heading        (*word* makes it gold italic)
      - bullet line
      *italic*  **bold**  [link text](https://...)
-     [before-after]   places the before/after photos (sold stories)
+     [before-after]   places the before/after photo pairs (sold stories)
      [quote]          places the client quote (sold stories)
 */
 (function (root) {
@@ -80,6 +80,15 @@
       ? '<div class="' + cls + '"><img src="' + esc(url) + '" alt="' + esc(label || "") + '"' +
         (pos ? ' style="object-position:' + pos + '"' : "") + ' loading="lazy" onerror="this.style.opacity=0"></div>'
       : '<div class="' + cls + ' noimg"></div>';
+  }
+  function baPairs(p) {
+    var list = Array.isArray(p.before_after) ? p.before_after : [];
+    var out = list.map(function (x) {
+      x = x || {};
+      return { before: String(x.before || ""), after: String(x.after || ""), label: String(x.label || "").trim() };
+    }).filter(function (x) { return x.before || x.after; });
+    if (!out.length && (p.before_image || p.after_image)) out.push({ before: p.before_image || "", after: p.after_image || "", label: "" });
+    return out;
   }
   var TYPES = {
     story: { tag: '<span class="tag sold">Sold Story</span>', crumb: "Sold Stories", more: "Read the story" },
@@ -168,9 +177,13 @@
           res.map(function (r) { return '<div class="res"><div class="n">' + esc(r[0]) + '</div><div class="l">' + r[1] + "</div></div>"; }).join("") +
           "</div></section>");
       }
-      var ba = (p.before_image || p.after_image)
-        ? '<div class="ba">' + photo(p.before_image, "baimg", "Before") + photo(p.after_image, "baimg", "After") + '</div><div class="ba-lab"><span>Before</span><span>After</span></div>'
-        : "";
+      // Before and after photos: any number of pairs (before_after), or the older single pair
+      var ba = baPairs(p).map(function (pr) {
+        var cap = pr.label ? '<div class="ba-cap">' + esc(pr.label) + "</div>" : "";
+        var alt = pr.label ? " (" + pr.label + ")" : "";
+        return '<div class="ba-set">' + cap + '<div class="ba">' + photo(pr.before, "baimg", "Before" + alt) + photo(pr.after, "baimg", "After" + alt) +
+          '</div><div class="ba-lab"><span>Before</span><span>After</span></div></div>';
+      }).join("");
       // Client testimonial, in a titled box
       var q = p.quote
         ? '<figure class="quote"><span class="qmark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M10 6.5C6.3 7.9 4 10.9 4 14.8 4 17.4 5.6 19 7.6 19c1.9 0 3.3-1.4 3.3-3.2 0-1.8-1.3-3.1-3-3.1-.3 0-.6 0-.8.1.4-1.9 1.9-3.6 4-4.6L10 6.5zm9 0c-3.7 1.4-6 4.4-6 8.3 0 2.6 1.6 4.2 3.6 4.2 1.9 0 3.3-1.4 3.3-3.2 0-1.8-1.3-3.1-3-3.1-.3 0-.6 0-.8.1.4-1.9 1.9-3.6 4-4.6L19 6.5z"/></svg></span>' +
