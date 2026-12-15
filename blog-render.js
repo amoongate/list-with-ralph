@@ -1,4 +1,4 @@
-/* blog-render.js  (build: blog-render-v5-quote-box)
+/* blog-render.js  (build: blog-render-v6-quote-box)
    One renderer for the blog, used in two places:
    - in the browser by blog.html and blog-post.html
    - on the server by api/post.js, so search engines get the full article
@@ -173,7 +173,7 @@
         : "";
       // Client testimonial, in a titled box
       var q = p.quote
-        ? '<figure class="quote"><span class="qmark" aria-hidden="true">“</span>' +
+        ? '<figure class="quote"><span class="qmark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M10 6.5C6.3 7.9 4 10.9 4 14.8 4 17.4 5.6 19 7.6 19c1.9 0 3.3-1.4 3.3-3.2 0-1.8-1.3-3.1-3-3.1-.3 0-.6 0-.8.1.4-1.9 1.9-3.6 4-4.6L10 6.5zm9 0c-3.7 1.4-6 4.4-6 8.3 0 2.6 1.6 4.2 3.6 4.2 1.9 0 3.3-1.4 3.3-3.2 0-1.8-1.3-3.1-3-3.1-.3 0-.6 0-.8.1.4-1.9 1.9-3.6 4-4.6L19 6.5z"/></svg></span>' +
           '<div class="qhead"><p class="eyebrow">Client testimonial</p><div class="qtitle">What my sellers <em>said</em></div></div>' +
           '<blockquote><p>“' + esc(p.quote) + '”</p></blockquote>' +
           (p.quote_name ? '<figcaption class="who">' + esc(p.quote_name) + "</figcaption>" : "") + "</figure>"
