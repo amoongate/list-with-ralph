@@ -1,4 +1,4 @@
-/* blog-render.js  (build: blog-render-v4-cover-focus)
+/* blog-render.js  (build: blog-render-v5-quote-box)
    One renderer for the blog, used in two places:
    - in the browser by blog.html and blog-post.html
    - on the server by api/post.js, so search engines get the full article
@@ -171,8 +171,12 @@
       var ba = (p.before_image || p.after_image)
         ? '<div class="ba">' + photo(p.before_image, "baimg", "Before") + photo(p.after_image, "baimg", "After") + '</div><div class="ba-lab"><span>Before</span><span>After</span></div>'
         : "";
+      // Client testimonial, in a titled box
       var q = p.quote
-        ? '<blockquote class="quote"><p>“' + esc(p.quote) + '”</p>' + (p.quote_name ? '<div class="who">' + esc(p.quote_name) + "</div>" : "") + "</blockquote>"
+        ? '<figure class="quote"><span class="qmark" aria-hidden="true">“</span>' +
+          '<div class="qhead"><p class="eyebrow">Client testimonial</p><div class="qtitle">What my sellers <em>said</em></div></div>' +
+          '<blockquote><p>“' + esc(p.quote) + '”</p></blockquote>' +
+          (p.quote_name ? '<figcaption class="who">' + esc(p.quote_name) + "</figcaption>" : "") + "</figure>"
         : "";
       var aside = "";
       if (L) {

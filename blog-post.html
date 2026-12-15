@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- blog-post build: blog-post-v3-take-photo -->
+<!-- blog-post build: blog-post-v4-quote-box -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <meta charset="UTF-8">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -517,9 +517,21 @@
   .ba{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 4px}
   .baimg{aspect-ratio:4/3;overflow:hidden;background:var(--cream-3)}
   .ba-lab{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-family:var(--util);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:22px}
-  .quote{border-left:3px solid var(--gold);padding:6px 0 6px 22px;margin:26px 0}
-  .quote p{font-family:var(--disp);font-style:italic;font-size:1.35rem;color:var(--ink);line-height:1.4;margin:0 0 .5em}
-  .quote .who{font-family:var(--util);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-deep)}
+  /* client testimonial box (sold stories) */
+  .quote{position:relative;background:#fff;border:1px solid var(--gold);box-shadow:var(--paper-shadow);padding:38px 40px 30px;margin:40px 0 34px}
+  .quote .qmark{position:absolute;top:-30px;left:30px;padding:0 10px;background:var(--cream);font-family:var(--disp);font-size:4.6rem;line-height:1;height:52px;overflow:hidden;color:var(--gold)}
+  .quote .qhead{margin:0 0 16px}
+  .quote .eyebrow{margin:0 0 6px}
+  .quote .qtitle{font-family:var(--disp);font-weight:700;font-size:clamp(1.3rem,2.2vw,1.6rem);line-height:1.15;color:var(--ink)}
+  .quote .qtitle em{font-style:italic;color:var(--gold-deep)}
+  .quote blockquote{margin:0;padding:0}
+  .prose .quote blockquote p{font-family:var(--disp);font-style:italic;font-size:1.3rem;color:var(--ink);line-height:1.5;margin:0}
+  .quote .who{margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-family:var(--util);font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-deep)}
+  @media (max-width:640px){
+    .quote{padding:32px 22px 22px;margin:36px 0 28px}
+    .quote .qmark{left:16px;font-size:4rem;top:-26px;height:46px}
+    .prose .quote blockquote p{font-size:1.14rem}
+  }
   .side{position:sticky;top:96px;background:var(--cream-2);border:1px solid var(--line)}
   .side .simg{aspect-ratio:4/3;overflow:hidden}
   .side .sb{padding:20px 22px 22px}
