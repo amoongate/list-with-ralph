@@ -1,4 +1,4 @@
-/* blog-render.js  (build: blog-render-v7-before-after-pairs)
+/* blog-render.js  (build: blog-render-v8-guide-gallery)
    One renderer for the blog, used in two places:
    - in the browser by blog.html and blog-post.html
    - on the server by api/post.js, so search engines get the full article
@@ -8,6 +8,7 @@
      *italic*  **bold**  [link text](https://...)
      [before-after]   places the before/after photo pairs (sold stories)
      [quote]          places the client quote (sold stories)
+     [gallery]        places the photo gallery (neighborhood guides; otherwise it goes at the end of the article)
 */
 (function (root) {
   "use strict";
@@ -43,7 +44,7 @@
     lines.forEach(function (raw) {
       var l = raw.trim();
       if (!l) { flushPara(); flushList(); return; }
-      var slot = l.match(/^\[(before-after|quote)\]$/i);
+      var slot = l.match(/^\[(before-after|quote|gallery)\]$/i);
       if (slot) {
         flushPara(); flushList();
         var k = slot[1].toLowerCase();
@@ -89,6 +90,29 @@
     }).filter(function (x) { return x.before || x.after; });
     if (!out.length && (p.before_image || p.after_image)) out.push({ before: p.before_image || "", after: p.after_image || "", label: "" });
     return out;
+  }
+  // Neighborhood guide photo gallery: [{url, caption}]. Only https photos are shown.
+  function galleryItems(p) {
+    var list = Array.isArray(p.gallery) ? p.gallery : [];
+    return list.map(function (x) {
+      x = x || {};
+      return { url: String(x.url || ""), caption: String(x.caption || "").trim() };
+    }).filter(function (x) { return /^https:\/\//.test(x.url); });
+  }
+  function galleryHtml(p) {
+    var items = galleryItems(p);
+    if (!items.length) return "";
+    var hood = p.neighborhood || "";
+    var n = items.length;
+    return '<div class="gallery"><div class="ghead"><p class="eyebrow">Photo gallery</p>' +
+      "<h3>" + (hood ? "A look around <em>" + esc(hood) + "</em>" : "A look <em>around</em>") + "</h3></div>" +
+      '<div class="ggrid n' + (n > 4 ? "m" : n) + '">' +
+      items.map(function (x, i) {
+        var alt = x.caption || ((hood ? hood + " " : "") + "photo " + (i + 1));
+        return '<figure class="gitem"><a class="gimg" href="' + esc(x.url) + '" data-gi="' + i + '" data-cap="' + esc(x.caption) + '" aria-label="Open photo ' + (i + 1) + ' of ' + n + '">' +
+          '<img src="' + esc(x.url) + '" alt="' + esc(alt) + '" loading="lazy" onerror="this.style.opacity=0"></a>' +
+          (x.caption ? "<figcaption>" + esc(x.caption) + "</figcaption>" : "") + "</figure>";
+      }).join("") + "</div></div>";
   }
   var TYPES = {
     story: { tag: '<span class="tag sold">Sold Story</span>', crumb: "Sold Stories", more: "Read the story" },
@@ -224,7 +248,7 @@
           qf.map(function (f) { return '<div class="q"><div class="l">' + esc(f[0]) + '</div><div class="v">' + esc(f[1]) + "</div></div>"; }).join("") +
           "</div></section>");
       }
-      h.push('<section class="hood"><div class="prose">' + blocks(p.body) +
+      h.push('<section class="hood"><div class="prose">' + blocks(p.body, { gallery: galleryHtml(p) }) +
         (p.sources_note ? '<p class="src">' + esc(p.sources_note) + "</p>" : "") +
         takeBox(p.ralph_take, ctx.takePhoto) +
         "</div></section>");

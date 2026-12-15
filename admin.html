@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- admin.html build: cms-live-v32-blog-list -->
+<!-- admin.html build: cms-live-v33-guide-gallery -->
 <meta charset="utf-8">
 <link rel="icon" href="/favicon-admin.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-admin-32.png" sizes="32x32" type="image/png">
@@ -359,6 +359,16 @@
   .bp-pairhead input{flex:1 1 180px;min-width:0}
   .bp-pairbtns{display:flex;gap:6px}
   .bp-pairgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .bp-gal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 8px}
+  .bp-gitem{border:1px solid var(--line);background:#fff;padding:6px;min-width:0;display:flex;flex-direction:column;gap:6px}
+  .bp-gitem .bp-gth{aspect-ratio:4/3;background:var(--cream-2);overflow:hidden}
+  .bp-gitem .bp-gth img{width:100%;height:100%;object-fit:cover;display:block}
+  .bp-gitem input{width:100%;min-width:0;font-size:.9rem;padding:6px 8px}
+  .bp-gitem .bp-gbtns{display:flex;flex-wrap:wrap;gap:4px}
+  .bp-gitem .bp-gbtns .btn{padding:4px 8px;font-size:.66rem}
+  .bp-gbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .bp-gbar small{font-family:var(--util);font-size:.66rem;letter-spacing:.06em;color:var(--taupe)}
+  @media (max-width:600px){.bp-gal{grid-template-columns:1fr 1fr}}
   .bp-side small{display:block;font-family:var(--util);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--taupe);margin-bottom:4px}
   .bp-type{display:inline-block;font-family:var(--util);font-size:.55rem;letter-spacing:.14em;text-transform:uppercase;padding:.3em .6em;margin-right:6px;vertical-align:middle}
   .bp-type.story{background:var(--gold);color:var(--ink)}
@@ -435,7 +445,7 @@
     <button class="btn gold" onclick="login()">Sign in</button>
     <div class="pwerr" id="pwErr"></div>
   </div>
-  <div class="gatehint">Sign in with your Supabase admin account. &nbsp;build cms-live-v32-blog-list</div>
+  <div class="gatehint">Sign in with your Supabase admin account. &nbsp;build cms-live-v33-guide-gallery</div>
 </div>
 
 <div class="topbar">
@@ -718,6 +728,11 @@
       </div>
       <div class="fld"><label>HOA</label><input id="bp_fact_hoa" type="text" placeholder="About $77 a month"></div>
       </div>
+      <div class="fld" id="bpGalleryFld"><label>Photo gallery (optional)</label>
+        <div class="bp-help">Add a few photos of the neighborhood. They show together in one small gallery at the end of the article, before your take. Visitors tap a photo to see it full size. To place the gallery somewhere else, put <b>[gallery]</b> on its own line in the article.</div>
+        <div id="bp_gallery"></div>
+        <div class="bp-gbar"><button type="button" class="btn ghost sm" id="bpGalAdd" onclick="bpGalPick()">+ Add photos</button><small id="bpGalCount"></small></div>
+      </div>
       <div class="fld"><label>Ralph's take</label><textarea id="bp_ralph_take" rows="5"></textarea></div>
       <div class="fld"><label>Sources note (small print under the article)</label><input id="bp_sources_note" type="text"></div>
     </div>
@@ -739,6 +754,7 @@
   </div>
 </aside>
 <input id="bpFile" type="file" accept="image/*" hidden onchange="bpUploadPicked(this.files)">
+<input id="bpGalFile" type="file" accept="image/*" multiple hidden onchange="bpGalPicked(this.files)">
 
 <div class="cropwrap" id="cropModal" role="dialog" aria-modal="true" aria-labelledby="cropTitle" hidden>
   <div class="crop-box">
@@ -2163,6 +2179,8 @@ let editingPost = null;
 let bpSlugTouched = false;
 let bpImgs = {cover_image:""};
 let bpPairs = [];   // before and after photo pairs: [{id, before, after, label}]
+let bpGallery = []; // neighborhood guide gallery: [{id, url, caption}]
+const BP_GAL_MAX = 12;
 let bpFocus = "";   // cover focus point, "X% Y%", empty means centered
 let bpUploadTarget = null;
 
@@ -2216,6 +2234,7 @@ function bpTypeChanged(){
   $("#bpStory").style.display = t==="story" ? "" : "none";
   $("#bpGuide").style.display = (t==="guide" || t==="seller") ? "" : "none";
   $("#bpFacts").style.display = t==="guide" ? "" : "none";
+  $("#bpGalleryFld").style.display = t==="guide" ? "" : "none";
   $("#bpSlotHelp").style.display = t==="story" ? "" : "none";
   $("#bp_coverhint").textContent = t==="story" ? "(optional; uses the listing's main photo if empty)" : "";
   if(!editingPost){
@@ -2226,9 +2245,10 @@ function bpTypeChanged(){
 }
 /* photo fields: "cover_image", or "pair:<id>:before" / "pair:<id>:after" for a before and after pair */
 function bpPairOf(field){ const m = /^pair:([^:]+):(before|after)$/.exec(field); return m ? { pair: bpPairs.find(x => x.id === m[1]), side: m[2] } : null; }
-function bpImgGet(field){ const q = bpPairOf(field); return q ? ((q.pair && q.pair[q.side]) || "") : (bpImgs[field] || ""); }
-function bpImgSet(field, url){ const q = bpPairOf(field); if(q){ if(q.pair) q.pair[q.side] = url; } else bpImgs[field] = url; }
-function bpBox(field){ const q = bpPairOf(field); return q ? (q.pair ? $(`#bpp_${q.pair.id}_${q.side}`) : null) : $("#bp_"+field.replace("_image","")+"_box"); }
+function bpGalOf(field){ const m = /^gal:(.+)$/.exec(field); return m ? bpGallery.find(x => x.id === m[1]) || null : undefined; }
+function bpImgGet(field){ const g = bpGalOf(field); if(g !== undefined) return (g && g.url) || ""; const q = bpPairOf(field); return q ? ((q.pair && q.pair[q.side]) || "") : (bpImgs[field] || ""); }
+function bpImgSet(field, url){ const g = bpGalOf(field); if(g !== undefined){ if(g) g.url = url; return; } const q = bpPairOf(field); if(q){ if(q.pair) q.pair[q.side] = url; } else bpImgs[field] = url; }
+function bpBox(field){ const g = bpGalOf(field); if(g !== undefined) return g ? $(`#bpg_${g.id}`) : null; const q = bpPairOf(field); return q ? (q.pair ? $(`#bpp_${q.pair.id}_${q.side}`) : null) : $("#bp_"+field.replace("_image","")+"_box"); }
 let bpPairSeq = 0;
 function bpNewPair(x){ x = x || {}; return { id: "p" + (++bpPairSeq) + Math.random().toString(36).slice(2, 7), before: x.before || "", after: x.after || "", label: x.label || "" }; }
 function bpRenderPairs(){
@@ -2261,7 +2281,58 @@ function bpMovePair(id, d){
   bpRenderPairs();
 }
 function bpRemovePair(id){ bpPairs = bpPairs.filter(x => x.id !== id); bpRenderPairs(); }
+/* neighborhood guide photo gallery */
+function bpNewGal(x){ x = x || {}; return { id: "g" + (++bpPairSeq) + Math.random().toString(36).slice(2, 7), url: x.url || "", caption: x.caption || "" }; }
+function bpRenderGallery(){
+  const n = bpGallery.length;
+  $("#bp_gallery").innerHTML = n ? `<div class="bp-gal">` + bpGallery.map((g, i) => `
+    <div class="bp-gitem" id="bpg_${g.id}">
+      <div class="bp-gth"><img src="${bpEsc(g.url)}" alt=""></div>
+      <input type="text" value="${bpEsc(g.caption)}" placeholder="Caption (optional)" maxlength="120" oninput="bpGalCaption('${g.id}', this.value)">
+      <div class="bp-gbtns">
+        ${i > 0 ? `<button type="button" class="btn ghost sm" title="Move earlier" onclick="bpGalMove('${g.id}',-1)">&larr;</button>` : ''}
+        ${i < n-1 ? `<button type="button" class="btn ghost sm" title="Move later" onclick="bpGalMove('${g.id}',1)">&rarr;</button>` : ''}
+        <button type="button" class="btn ghost sm" onclick="bpRecrop('gal:${g.id}')">Crop</button>
+        <button type="button" class="btn ghost sm" onclick="bpGalRemove('${g.id}')">Remove</button>
+      </div>
+    </div>`).join("") + `</div>` : `<div class="bp-empty" style="margin:6px 0 8px">No gallery photos yet.</div>`;
+  $("#bpGalCount").textContent = n ? `${n} of ${BP_GAL_MAX} photos` : "";
+  $("#bpGalAdd").disabled = n >= BP_GAL_MAX;
+}
+function bpGalCaption(id, v){ const g = bpGallery.find(x => x.id === id); if(g) g.caption = v; }
+function bpGalMove(id, d){
+  const i = bpGallery.findIndex(x => x.id === id), j = i + d;
+  if(i < 0 || j < 0 || j >= bpGallery.length) return;
+  [bpGallery[i], bpGallery[j]] = [bpGallery[j], bpGallery[i]];
+  bpRenderGallery();
+}
+function bpGalRemove(id){ bpGallery = bpGallery.filter(x => x.id !== id); bpRenderGallery(); }
+function bpGalPick(){ if(bpGallery.length >= BP_GAL_MAX){ toast(`The gallery holds up to ${BP_GAL_MAX} photos.`); return; } $("#bpGalFile").value = ""; $("#bpGalFile").click(); }
+// Several photos can be picked at once. Each opens the crop window in turn; Cancel skips that photo.
+async function bpGalPicked(files){
+  const list = Array.from(files || []);
+  const room = BP_GAL_MAX - bpGallery.length;
+  if(list.length > room) toast(`The gallery holds up to ${BP_GAL_MAX} photos, so only the first ${Math.max(room,0)} will be added.`);
+  const btn = $("#bpGalAdd");
+  for(const f of list.slice(0, Math.max(room, 0))){
+    const res = await cropPhoto(f, "gallery", false);
+    if(!res) continue;                     // cancelled: skip this photo
+    btn.disabled = true; btn.textContent = "Uploading...";
+    try{
+      const item = res.canvas ? await canvasToItem(res.canvas) : await compress(f);
+      const path = `blog/${crypto.randomUUID()}.webp`;
+      const { error } = await sbUpload(path, item.blob);
+      if(error) throw error;
+      bpGallery.push(bpNewGal({ url: sbPublicUrl(path) }));
+    }catch(e){ toast("Upload failed: "+(e.message||e)); }
+    btn.textContent = "+ Add photos";
+    bpRenderGallery();
+  }
+  btn.textContent = "+ Add photos";
+  bpRenderGallery();
+}
 function bpRenderImg(field){
+  if(field.startsWith("gal:")){ bpRenderGallery(); return; }
   const box = bpBox(field);
   if(!box) return;
   const url = bpImgGet(field);
@@ -2332,6 +2403,7 @@ const CROP_HINTS = {
   cover_image: "Blog cards show about a 4:3 area of the cover. The top of the article is wide on computers and taller on phones, so keep the main subject near the middle.",
   before_image: "Before and after photos show at 4:3. Use the same crop on both so they line up.",
   after_image: "Before and after photos show at 4:3. Use the same crop on both so they line up.",
+  gallery: "Gallery photos show as small 4:3 tiles, and the whole photo opens when someone taps it. Keep the main subject near the middle.",
   take_photo: "Your photo shows in a small circle. Keep your face in the middle, with a little of your shoulders."
 };
 let cropper = null, cropDone = null, cropObjUrl = null, cropRatio = NaN;
@@ -2365,9 +2437,10 @@ function cropPhoto(src, field, existing){
       cropDone = resolve;
       if(isFile) cropObjUrl = url;
       const round = field === "take_photo";
-      cropRatio = field === "cover_image" ? NaN : (round ? 1 : 4/3);
+      const isGal = field === "gallery" || field.startsWith("gal:");
+      cropRatio = (field === "cover_image" || isGal) ? NaN : (round ? 1 : 4/3);
       $("#cropTitle").textContent = existing ? "Crop this photo" : "Crop your photo";
-      $("#cropHint").textContent = (CROP_HINTS[field] || (bpPairOf(field) ? CROP_HINTS.before_image : "")) + (existing && !round ? " This crops the saved photo. To get back what was cut off, use Replace and pick the original." : "");
+      $("#cropHint").textContent = (CROP_HINTS[field] || (bpPairOf(field) ? CROP_HINTS.before_image : (isGal ? CROP_HINTS.gallery : ""))) + (existing && !round ? " This crops the saved photo. To get back what was cut off, use Replace and pick the original." : "");
       cropRenderRatios();
       $("#cropRatios").style.display = round ? "none" : "";
       $("#cropModal").classList.toggle("round", round);
@@ -2515,9 +2588,11 @@ function openPost(id, type){
   const savedPairs = (p && Array.isArray(p.before_after)) ? p.before_after.filter(x => x && (x.before || x.after)) : [];
   bpPairs = savedPairs.length ? savedPairs.map(bpNewPair)
     : ((p && (p.before_image || p.after_image)) ? [bpNewPair({ before: p.before_image, after: p.after_image })] : []);
+  bpGallery = (p && Array.isArray(p.gallery)) ? p.gallery.filter(x => x && x.url).map(bpNewGal) : [];
   bpFocus = (p&&p.cover_focus)||"";
   bpRenderImg("cover_image");
   bpRenderPairs();
+  bpRenderGallery();
   bpTypeChanged(); bpShowSlug();
   const del = $("#bpDelete"); del.style.display = p ? "" : "none"; del.classList.remove("armed"); del.textContent = "Delete";
   $("#bpBody").scrollTop = 0;
@@ -2562,6 +2637,7 @@ async function savePost(){
     before_after: pairs,
     before_image: pairs.length ? pairs[0].before : null,   // first pair also kept in the older columns
     after_image: pairs.length ? pairs[0].after : null,
+    gallery: (type==="guide" && bpGallery.some(x => x.url)) ? bpGallery.filter(x => x.url).map(x => ({ url: x.url, caption: (x.caption||"").trim() || null })) : null,
     fact_homes: type==="guide" ? (bpGet("bp_fact_homes")||null) : null,
     fact_median_label: type==="guide" ? (bpGet("bp_fact_median_label")||null) : null,
     fact_median: type==="guide" ? (bpGet("bp_fact_median")||null) : null,
