@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- admin.html build: cms-live-v27-seller-tips -->
+<!-- admin.html build: cms-live-v28-photo-crop -->
 <meta charset="utf-8">
 <link rel="icon" href="/favicon-admin.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-admin-32.png" sizes="32x32" type="image/png">
@@ -10,6 +10,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Listings CMS · List With Ralph</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css" integrity="sha384-6LFfkTKLRlzFtgx8xsWyBdKGpcMMQTkv+dB7rAbugeJAu1Ym2q1Aji1cjHBG12Xh" crossorigin="anonymous">
+<script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js" integrity="sha384-jrOgQzBlDeUNdmQn3rUt/PZD+pdcRBdWd/HWRqRo+n2OR2QtGyjSaJC0GiCeH+ir" crossorigin="anonymous"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
@@ -332,6 +334,33 @@
   .bp-type.story{background:var(--gold);color:var(--ink)}
   .bp-type.guide{background:#2e6b3f;color:#eaf3ec}
   .bp-type.seller{background:#1A1A1A;color:#C9A961}
+  /* blog editor: roomier writing space */
+  #blogDrawer{width:min(860px,100%)}
+  #blogDrawer.bp-full{transform:none;transition:none;width:100%}
+  .bp-bodyhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .bp-words{font-family:var(--util);font-size:.66rem;letter-spacing:.06em;color:var(--taupe)}
+  #bp_body{min-height:62vh;font-family:ui-monospace,Menlo,monospace;font-size:.95rem;line-height:1.6;resize:vertical}
+  .bp-bodywrap.full{position:fixed;inset:0;z-index:80;background:var(--cream);padding:18px clamp(16px,4vw,48px) 22px;display:flex;flex-direction:column}
+  .bp-bodywrap.full>*{width:100%;max-width:1000px;margin-left:auto;margin-right:auto}
+  .bp-bodywrap.full .fld{flex:1;display:flex;flex-direction:column;margin-bottom:0;min-height:0}
+  .bp-bodywrap.full #bp_body{flex:1;min-height:0;resize:none;font-size:1.02rem}
+
+  /* photo crop */
+  .cropwrap{position:fixed;inset:0;z-index:90;background:rgba(15,14,13,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+  .cropwrap[hidden]{display:none}
+  .crop-box{background:var(--cream);width:min(980px,100%);max-height:100%;display:flex;flex-direction:column;box-shadow:var(--paper-shadow)}
+  .crop-head{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:var(--ink);color:var(--cream);flex:none}
+  .crop-head h3{font-family:var(--disp);font-weight:600;font-size:1.15rem;margin:0}
+  .crop-head .x{background:none;border:0;color:var(--cream);font-size:1.6rem;line-height:1;padding:2px 8px}
+  .crop-stage{background:#222;height:min(62vh,560px);flex:none}
+  .crop-stage img{display:block;max-width:100%}
+  .crop-tools{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;padding:12px 18px 4px}
+  .crop-group{display:flex;flex-wrap:wrap;gap:6px}
+  .crop-group .btn.on{background:var(--ink);color:var(--cream)}
+  .crop-hint{font-family:var(--util);font-size:.7rem;color:var(--ink-soft);line-height:1.5;padding:4px 18px 0}
+  .crop-foot{display:flex;gap:10px;align-items:center;padding:12px 18px;border-top:1px solid var(--line);margin-top:10px}
+  .crop-foot .spacer{flex:1}
+  @media(max-width:720px){.crop-stage{height:52vh}.crop-tools{padding:10px 12px 2px}.crop-foot{padding:10px 12px}}
 </style>
 </head>
 <body>
@@ -623,13 +652,16 @@
       </div>
       <div class="fld"><label>HOA</label><input id="bp_fact_hoa" type="text" placeholder="About $77 a month"></div>
       </div>
-      <div class="fld"><label>Ralph's take</label><textarea id="bp_ralph_take" rows="3"></textarea></div>
+      <div class="fld"><label>Ralph's take</label><textarea id="bp_ralph_take" rows="5"></textarea></div>
       <div class="fld"><label>Sources note (small print under the article)</label><input id="bp_sources_note" type="text"></div>
     </div>
 
     <p class="bp-sec">The article</p>
+    <div class="bp-bodywrap" id="bpBodyWrap">
+    <div class="bp-bodyhead"><span class="bp-words" id="bpWords"></span><button type="button" class="btn ghost sm" id="bpFullBtn" onclick="bpToggleFull()">Full screen</button></div>
     <div class="bp-help">Start a line with <b>## </b> for a heading, <b>- </b> for a bullet. Use <b>*word*</b> for gold italic in headings, <b>**word**</b> for bold, and <b>[text](https://...)</b> for a link. Leave a blank line between paragraphs.<span id="bpSlotHelp"> Put <b>[before-after]</b> or <b>[quote]</b> on their own line to place those.</span></div>
-    <div class="fld"><textarea id="bp_body" rows="18" style="font-family:ui-monospace,Menlo,monospace;font-size:.88rem;line-height:1.55"></textarea></div>
+    <div class="fld"><textarea id="bp_body" rows="24" oninput="bpCountWords()"></textarea></div>
+    </div>
 
     <label style="display:flex;align-items:center;gap:.6em;font-family:var(--body);font-size:1rem;cursor:pointer;margin-top:6px"><input id="bp_published" type="checkbox" style="width:auto"> Published (visible on the website)</label>
   </div>
@@ -641,6 +673,30 @@
   </div>
 </aside>
 <input id="bpFile" type="file" accept="image/*" hidden onchange="bpUploadPicked(this.files)">
+
+<div class="cropwrap" id="cropModal" role="dialog" aria-modal="true" aria-labelledby="cropTitle" hidden>
+  <div class="crop-box">
+    <div class="crop-head"><h3 id="cropTitle">Crop photo</h3><button type="button" class="x" onclick="cropFinish(false)" aria-label="Close">&times;</button></div>
+    <div class="crop-stage"><img id="cropImg" alt=""></div>
+    <div class="crop-tools">
+      <div class="crop-group" id="cropRatios"></div>
+      <div class="crop-group">
+        <button type="button" class="btn ghost sm" onclick="cropper&&cropper.rotate(-90)" title="Rotate left">&#8634; Rotate</button>
+        <button type="button" class="btn ghost sm" onclick="cropper&&cropper.rotate(90)" title="Rotate right">Rotate &#8635;</button>
+        <button type="button" class="btn ghost sm" onclick="cropFlip()" title="Mirror left to right">Flip</button>
+        <button type="button" class="btn ghost sm" onclick="cropper&&cropper.zoom(0.1)" title="Zoom in">+</button>
+        <button type="button" class="btn ghost sm" onclick="cropper&&cropper.zoom(-0.1)" title="Zoom out">&minus;</button>
+        <button type="button" class="btn ghost sm" onclick="cropReset()">Reset</button>
+      </div>
+    </div>
+    <div class="crop-hint" id="cropHint"></div>
+    <div class="crop-foot">
+      <button type="button" class="btn ghost sm" onclick="cropFinish(false)">Cancel</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn gold sm" id="cropUse" onclick="cropFinish(true)">Use photo</button>
+    </div>
+  </div>
+</div>
 
 <input id="fileInput" type="file" accept="image/*" multiple hidden onchange="handleFiles(this.files)">
 <input id="fpInput" type="file" accept="image/*" multiple hidden onchange="handleFloorplans(this.files)">
@@ -2036,22 +2092,35 @@ function bpTypeChanged(){
     const body = $("#bp_body").value.trim();
     if(!body || body===BP_TEMPLATES.story || body===BP_TEMPLATES.guide || body===BP_TEMPLATES.seller) $("#bp_body").value = BP_TEMPLATES[t];
   }
+  bpCountWords();
 }
 function bpRenderImg(field){
   const box = $("#bp_"+field.replace("_image","")+"_box");
   const url = bpImgs[field];
   box.innerHTML = (url ? `<img src="${bpEsc(url)}" alt="">` : `<div class="bp-empty">No photo</div>`) +
     `<div class="bp-imgbtns"><button type="button" class="btn ghost sm" onclick="bpPick('${field}')">${url?'Replace':'Upload'}</button>` +
+    (url ? `<button type="button" class="btn ghost sm" onclick="bpRecrop('${field}')">Crop</button>` : '') +
     (url ? `<button type="button" class="btn ghost sm" onclick="bpImgs['${field}']='';bpRenderImg('${field}')">Remove</button>` : '') + `</div>`;
 }
 function bpPick(field){ bpUploadTarget = field; $("#bpFile").value = ""; $("#bpFile").click(); }
 async function bpUploadPicked(files){
   const f = files && files[0]; if(!f || !bpUploadTarget) return;
   const field = bpUploadTarget;
+  const res = await cropPhoto(f, field, false);
+  if(!res) return;                       // cancelled: nothing uploaded
+  await bpUploadImage(field, res.canvas || f);
+}
+async function bpRecrop(field){
+  const url = bpImgs[field]; if(!url) return;
+  const res = await cropPhoto(url, field, true);
+  if(!res || !res.canvas) return;
+  await bpUploadImage(field, res.canvas);
+}
+async function bpUploadImage(field, src){
   const box = $("#bp_"+field.replace("_image","")+"_box");
   box.insertAdjacentHTML("beforeend", '<div class="bp-empty">Uploading...</div>');
   try{
-    const item = await compress(f);
+    const item = (src instanceof HTMLCanvasElement) ? await canvasToItem(src) : await compress(src);
     const path = `blog/${crypto.randomUUID()}.webp`;
     const { error } = await sbUpload(path, item.blob);
     if(error) throw error;
@@ -2059,6 +2128,111 @@ async function bpUploadPicked(files){
   }catch(e){ toast("Upload failed: "+(e.message||e)); }
   bpRenderImg(field);
 }
+/* ---------- photo crop (Cropper.js) ---------- */
+const CROP_RATIOS = [["Free", NaN], ["Wide 16:9", 16/9], ["3:2", 3/2], ["4:3", 4/3], ["Square", 1]];
+const CROP_HINTS = {
+  cover_image: "Blog cards show about a 4:3 area of the cover. The top of the article is wide on computers and taller on phones, so keep the main subject near the middle.",
+  before_image: "Before and after photos show at 4:3. Use the same crop on both so they line up.",
+  after_image: "Before and after photos show at 4:3. Use the same crop on both so they line up."
+};
+let cropper = null, cropDone = null, cropObjUrl = null, cropRatio = NaN;
+
+function cropRenderRatios(){
+  $("#cropRatios").innerHTML = CROP_RATIOS.map(([label, r], i) =>
+    `<button type="button" class="btn ghost sm ${(isNaN(r) && isNaN(cropRatio)) || r===cropRatio ? 'on' : ''}" onclick="cropSetRatio(${i})">${label}</button>`).join("");
+}
+function cropSetRatio(i){
+  cropRatio = CROP_RATIOS[i][1];
+  if(cropper) cropper.setAspectRatio(cropRatio);
+  cropRenderRatios();
+}
+function cropFlip(){ if(!cropper) return; const d = cropper.getData(); cropper.scaleX(d.scaleX === -1 ? 1 : -1); }
+function cropReset(){ if(!cropper) return; cropper.reset(); cropper.setAspectRatio(cropRatio); }
+
+// Opens the crop window. Resolves {canvas} when the person presses Use photo,
+// {canvas:null} when the cropping tool can't be used (upload the file as it is), or null when cancelled.
+function cropPhoto(src, field, existing){
+  return new Promise(resolve => {
+    if(typeof Cropper === "undefined"){
+      if(existing) toast("The crop tool didn't load. Reload the page and try again.");
+      resolve(existing ? null : {canvas:null}); return;
+    }
+    const isFile = src instanceof Blob;
+    const url = isFile ? URL.createObjectURL(src) : src;
+    // make sure the browser can open the photo before showing the crop window
+    const probe = new Image();
+    if(!isFile) probe.crossOrigin = "anonymous";
+    probe.onload = () => {
+      cropDone = resolve;
+      if(isFile) cropObjUrl = url;
+      cropRatio = field === "cover_image" ? NaN : 4/3;
+      $("#cropTitle").textContent = existing ? "Crop this photo" : "Crop your photo";
+      $("#cropHint").textContent = (CROP_HINTS[field] || "") + (existing ? " This crops the saved photo. To get back what was cut off, use Replace and pick the original." : "");
+      cropRenderRatios();
+      const img = $("#cropImg");
+      $("#cropModal").hidden = false;
+      img.src = url;
+      cropper = new Cropper(img, {
+        viewMode: 1, autoCropArea: 1, aspectRatio: cropRatio, dragMode: "move",
+        background: false, responsive: true, toggleDragModeOnDblclick: false
+      });
+      setTimeout(() => $("#cropUse").focus(), 50);
+    };
+    probe.onerror = () => {
+      if(isFile){ URL.revokeObjectURL(url); resolve({canvas:null}); }   // e.g. a format this browser can't show: upload as before
+      else { toast("Couldn't open that photo for cropping."); resolve(null); }
+    };
+    probe.src = isFile ? url : url + (url.includes("?") ? "&" : "?") + "v=" + Date.now();
+  });
+}
+function cropFinish(use){
+  if(!cropDone) return;
+  let canvas = null;
+  if(use && cropper){
+    canvas = cropper.getCroppedCanvas({ maxWidth: 4096, maxHeight: 4096, fillColor: "#fff", imageSmoothingEnabled: true, imageSmoothingQuality: "high" });
+    if(!canvas){ toast("Couldn't crop that photo. Try again."); return; }
+  }
+  const done = cropDone; cropDone = null;
+  if(cropper){ cropper.destroy(); cropper = null; }
+  if(cropObjUrl){ URL.revokeObjectURL(cropObjUrl); cropObjUrl = null; }
+  $("#cropImg").removeAttribute("src");
+  $("#cropModal").hidden = true;
+  done(use ? {canvas} : null);
+}
+// Same size and format rules as compress(): at most 1600px wide, WebP (JPEG if the browser can't make WebP)
+function canvasToItem(src){
+  return new Promise(resolve => {
+    let c = src;
+    if(src.width > 1600){
+      c = document.createElement("canvas");
+      c.width = 1600; c.height = Math.round(src.height * 1600 / src.width);
+      const ctx = c.getContext("2d"); ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(src, 0, 0, c.width, c.height);
+    }
+    const finish = b => resolve({ blob: b, size: b ? b.size : 0, origSize: b ? b.size : 0, name: "cropped.webp" });
+    c.toBlob(b => { if(b && b.type === "image/webp"){ finish(b); } else { c.toBlob(b2 => finish(b2), "image/jpeg", 0.85); } }, "image/webp", 0.82);
+  });
+}
+
+/* ---------- blog article: word count and full screen ---------- */
+function bpCountWords(){
+  const t = $("#bp_body").value.trim();
+  const n = t ? t.split(/\s+/).length : 0;
+  $("#bpWords").textContent = n + (n === 1 ? " word" : " words");
+}
+function bpToggleFull(force){
+  const wrap = $("#bpBodyWrap");
+  const on = typeof force === "boolean" ? force : !wrap.classList.contains("full");
+  wrap.classList.toggle("full", on);
+  $("#blogDrawer").classList.toggle("bp-full", on);
+  $("#bpFullBtn").textContent = on ? "Exit full screen" : "Full screen";
+  if(on) $("#bp_body").focus();
+}
+window.addEventListener("keydown", e => {
+  if(e.key !== "Escape") return;
+  if(!$("#cropModal").hidden){ e.preventDefault(); e.stopImmediatePropagation(); cropFinish(false); return; }
+  if($("#bpBodyWrap").classList.contains("full")){ e.preventDefault(); e.stopImmediatePropagation(); bpToggleFull(false); }
+}, true);
 function bpFillListings(sel){
   const opts = ['<option value="">Pick the listing</option>'].concat(
     LISTINGS.slice().sort((a,b)=>a.address.localeCompare(b.address)).map(l => `<option value="${bpEsc(l.slug)}" ${l.slug===sel?'selected':''}>${bpEsc(l.address)}${l.city?', '+bpEsc(l.city):''}</option>`));
@@ -2090,6 +2264,7 @@ function openPost(id, type){
 }
 function closeBlogDrawer(){
   const d = $("#blogDrawer"); if(!d) return;
+  bpToggleFull(false);
   d.classList.remove("open");
   if(!$("#editor").classList.contains("open") && !$("#leadDrawer").classList.contains("open")) $("#scrim").classList.remove("open");
   editingPost = null;

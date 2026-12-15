@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>crop test</title>
+<p id="m">Loading admin...</p>
+<script>
+(async () => {
+  let html = await (await fetch('/admin.html', {cache:'no-store'})).text();
+  const tag = '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></' + 'script>';
+  if (!html.includes(tag)) { document.getElementById('m').textContent = 'supabase tag not found'; return; }
+  html = html.replace(tag, '<script src="/crop-test-stub.js"></' + 'script>');
+  html = html.replace('</body>', '<script src="/crop-test-panel.js"></' + 'script></body>');
+  document.open(); document.write(html); document.close();
+})();
+</script>
