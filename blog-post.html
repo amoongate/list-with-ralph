@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- blog-post build: blog-post-v2-seller-tips -->
+<!-- blog-post build: blog-post-v3-take-photo -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <meta charset="UTF-8">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -538,6 +538,10 @@
   .take{background:#fff;border:1px solid var(--gold);padding:24px 26px;margin:26px 0 0}
   .take .eyebrow{margin:0 0 8px}
   .take .tq{margin:0;font-family:var(--disp);font-style:italic;font-size:1.2rem;color:var(--ink);line-height:1.45}
+  .take{display:flex;align-items:flex-start;gap:22px}
+  .take .tav{flex:none;width:88px;height:88px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);background:var(--cream-2)}
+  .take .tbody{min-width:0}
+  @media (max-width:520px){.take{gap:14px;padding:20px 18px}.take .tav{width:64px;height:64px}}
   .homes{background:var(--cream-2);padding:clamp(48px,8vh,80px) 0;border-top:1px solid var(--line)}
   .homes .head{text-align:center;margin-bottom:26px}
   .homes h2{font-family:var(--disp);font-weight:700;font-size:clamp(1.6rem,3vw,2.2rem)}
@@ -700,6 +704,9 @@
         ctx.homes = h.data || [];
         var st = await SB.from("posts").select("slug,type,title,excerpt,neighborhood,city,cover_image,listing_slug").eq("published", true).eq("type", "story").eq("neighborhood", p.neighborhood);
         ctx.stories = st.data || [];
+      }
+      if(p.ralph_take){
+        try{ var tp = await SB.from("site_settings").select("value").eq("key", "ralph_take_photo").maybeSingle(); ctx.takePhoto = (tp.data && tp.data.value) || ""; }catch(e){}
       }
       var out = R.renderPost(p, ctx);
       root.innerHTML = out.html;

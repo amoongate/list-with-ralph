@@ -1,4 +1,4 @@
-/* blog-render.js  (build: blog-render-v2-seller-tips)
+/* blog-render.js  (build: blog-render-v3-take-photo)
    One renderer for the blog, used in two places:
    - in the browser by blog.html and blog-post.html
    - on the server by api/post.js, so search engines get the full article
@@ -118,6 +118,15 @@
   }
 
   /* ---------- full post ---------- */
+  // Ralph's take box, with his photo to the left of the quote
+  var TAKE_PHOTO = "/images/ralph-take.webp";
+  function takeBox(t, photo) {
+    if (!t) return "";
+    var src = /^(https:\/\/|\/)/.test(photo || "") ? photo : TAKE_PHOTO;
+    return '<div class="take"><img class="tav" src="' + esc(src) + '" width="88" height="88" alt="Ralph Richardson" loading="lazy">' +
+      '<div class="tbody"><p class="eyebrow">Ralph\'s take</p><p class="tq">“' + esc(t) + "”</p></div></div>";
+  }
+
   function renderPost(p, ctx) {
     ctx = ctx || {};
     var L = ctx.listing || null;
@@ -177,7 +186,7 @@
     } else if (isSeller) {
       h.push('<section class="hood"><div class="prose">' + blocks(p.body) +
         (p.sources_note ? '<p class="src">' + esc(p.sources_note) + "</p>" : "") +
-        (p.ralph_take ? '<div class="take"><p class="eyebrow">Ralph\'s take</p><p class="tq">“' + esc(p.ralph_take) + "”</p></div>" : "") +
+        takeBox(p.ralph_take, ctx.takePhoto) +
         "</div></section>");
       h.push('<section class="pcta"><p class="eyebrow">Getting ready to sell?</p><h2>Let\'s make a <em>plan</em> for your home.</h2>' +
         "<p>Start with a free walkthrough. Ralph will show you which repairs and updates are worth making, and which you can skip.</p>" +
@@ -192,7 +201,7 @@
       }
       h.push('<section class="hood"><div class="prose">' + blocks(p.body) +
         (p.sources_note ? '<p class="src">' + esc(p.sources_note) + "</p>" : "") +
-        (p.ralph_take ? '<div class="take"><p class="eyebrow">Ralph\'s take</p><p class="tq">“' + esc(p.ralph_take) + "”</p></div>" : "") +
+        takeBox(p.ralph_take, ctx.takePhoto) +
         "</div></section>");
       var homes = ctx.homes || [], stories = ctx.stories || [];
       if (homes.length || stories.length) {

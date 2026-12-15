@@ -1,4 +1,4 @@
-// api/post.js  (build: blog-post-api-v2)
+// api/post.js  (build: blog-post-api-v3-take-photo)
 // Serves /blog/<slug> fully rendered on the server, so search engines read the
 // whole article and texted or shared links show the post's photo and title.
 // Uses the same blog-render.js the browser uses, so both always match.
@@ -63,6 +63,12 @@ export default async function handler(req, res) {
         const n = encodeURIComponent("*" + p.neighborhood + "*");
         ctx.homes = await sb(`listings?select=${LISTING_COLS}&published=is.true&community=ilike.${n}&order=sort_order.asc`);
         ctx.stories = await sb(`posts?select=slug,type,title,excerpt,neighborhood,city,cover_image,listing_slug&published=is.true&type=eq.story&neighborhood=eq.${encodeURIComponent(p.neighborhood)}`);
+      }
+      if (p.ralph_take) {
+        try {
+          const tp = await sb(`site_settings?select=value&key=eq.ralph_take_photo&limit=1`);
+          ctx.takePhoto = (Array.isArray(tp) && tp[0] && tp[0].value) || "";
+        } catch (e) { /* default photo */ }
       }
       const out = R.renderPost(p, ctx);
       const url = `${origin}/blog/${encodeURIComponent(p.slug)}`;
