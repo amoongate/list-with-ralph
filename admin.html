@@ -308,6 +308,17 @@
   .ana-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--cream-2);font-size:.95rem}
   .ana-row:last-child{border-bottom:none}
   @media(max-width:760px){.ana-cols{grid-template-columns:1fr}}
+  .ana-web{margin-top:34px;padding-top:26px;border-top:1px solid var(--line)}
+  .ana-web h2{font-family:var(--disp);font-size:1.5rem;margin-bottom:4px}
+  .ana-sub{font-family:var(--util);font-size:.68rem;letter-spacing:.04em;color:var(--ink-soft);margin-bottom:18px}
+  .ana-web .ana-box{margin-bottom:14px}
+  .ana-page{padding:9px 0;border-bottom:1px solid var(--cream-2)}
+  .ana-page:last-child{border-bottom:none}
+  .ana-page .pn{display:flex;justify-content:space-between;gap:12px;font-size:.95rem}
+  .ana-page .pn span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ana-page .pn b{font-weight:700}
+  .ana-page .pd{font-family:var(--util);font-size:.62rem;letter-spacing:.04em;color:var(--ink-soft);margin-top:2px}
+  .ana-ig{color:var(--gold-deep);font-weight:600}
   .lead-notes textarea{width:100%;font-family:var(--body);font-size:.98rem;line-height:1.5;padding:.8em .9em;border:1px solid var(--line);background:var(--cream);resize:vertical}
 
   @media(max-width:720px){
@@ -395,7 +406,7 @@
     <button class="btn gold" onclick="login()">Sign in</button>
     <div class="pwerr" id="pwErr"></div>
   </div>
-  <div class="gatehint">Sign in with your Supabase admin account. &nbsp;build cms-live-v26</div>
+  <div class="gatehint">Sign in with your Supabase admin account. &nbsp;build cms-live-v29-page-views</div>
 </div>
 
 <div class="topbar">
@@ -2053,7 +2064,67 @@ function renderAnalytics(){
     <div class="ana-cols">
       <div class="ana-box"><h3>Leads by source</h3>${Object.entries(bySource).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>`<div class="ana-row"><span>${k}</span><span>${v.n}${v.won?` \u00b7 ${v.won} won`:''}</span></div>`).join("")||'<div class="ana-row"><span>No leads yet</span></div>'}</div>
       <div class="ana-box"><h3>Pipeline right now</h3>${Object.entries(byStage).map(([k,v])=>`<div class="ana-row"><span>${k}</span><span>${v}</span></div>`).join("")}</div>
-    </div>`;
+    </div>
+    <div class="ana-web" id="anaWeb"><h2>Website visits</h2><div class="ana-sub">Loading page visits...</div></div>`;
+  loadWebStats();
+}
+
+/* ---------- website visits (page_views table, filled by /track.js on every public page) ---------- */
+function webPageName(path, title){
+  if(path === "/") return "Home page";
+  let m = /^\/listings\/(.+)$/.exec(path);
+  if(m){
+    const slug = decodeURIComponent(m[1]);
+    const l = LISTINGS.find(x => x.slug === slug);
+    return "Listing: " + (l ? (l.address || l.title || slug) : slug);
+  }
+  m = /^\/blog\/(.+)$/.exec(path);
+  if(m){
+    const slug = decodeURIComponent(m[1]);
+    const p = POSTS.find(x => x.slug === slug);
+    return "Blog: " + (p ? bpPlain(p.title) : (title ? title.split(" | ")[0] : slug));
+  }
+  const t = (title || "").split(" | ")[0].trim();
+  return t || path;
+}
+async function loadWebStats(){
+  const el = $("#anaWeb");
+  if(!el) return;
+  let data;
+  try{
+    const r = await sb.rpc("page_view_stats");
+    if(r.error) throw r.error;
+    data = r.data || {};
+  }catch(e){
+    el.innerHTML = `<h2>Website visits</h2><div class="ana-sub">Could not load page visits: ${bpEsc(e.message||String(e))}</div>`;
+    return;
+  }
+  const t = data.totals || {};
+  const n = v => Number(v||0).toLocaleString("en-US");
+  const since = data.since ? new Date(data.since).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) : null;
+  const pages = data.pages || [], sources = data.sources || [], camps = data.campaigns || [];
+  const pageRows = pages.map(p => `
+      <div class="ana-page">
+        <div class="pn"><span>${bpEsc(webPageName(p.path, p.title))}</span><b>${n(p.views_30)}</b></div>
+        <div class="pd">${n(p.views_today)} today \u00b7 ${n(p.views_7)} last 7 days \u00b7 ${n(p.visitors_30)} people${p.ig_30?` \u00b7 <span class="ana-ig">${n(p.ig_30)} from Instagram</span>`:''}</div>
+      </div>`).join("");
+  el.innerHTML = `
+    <h2>Website visits</h2>
+    <div class="ana-sub">${since ? `Counting since ${since}. ` : 'No visits counted yet. '}Days run on Pacific time. Your own visits don't count while you're signed in here.</div>
+    <div class="ana-cards">
+      <div class="ana-card"><div class="an">${n(t.views_today)}</div><div class="al">Page views today</div></div>
+      <div class="ana-card"><div class="an">${n(t.views_7)}</div><div class="al">Page views, last 7 days</div></div>
+      <div class="ana-card"><div class="an">${n(t.views_30)}</div><div class="al">Page views, last 30 days</div></div>
+      <div class="ana-card"><div class="an">${n(t.visitors_30)}</div><div class="al">People, last 30 days</div></div>
+      <div class="ana-card gold"><div class="an">${n(t.ig_today)}</div><div class="al">Instagram visits today</div></div>
+      <div class="ana-card gold"><div class="an">${n(t.ig_7)}</div><div class="al">Instagram visits, last 7 days</div></div>
+      <div class="ana-card gold"><div class="an">${n(t.ig_30)}</div><div class="al">Instagram visits, last 30 days</div></div>
+    </div>
+    <div class="ana-cols">
+      <div class="ana-box"><h3>Where visits came from (30 days)</h3>${sources.map(s=>`<div class="ana-row"><span class="${s.source==='Instagram'?'ana-ig':''}">${bpEsc(s.source)}</span><span>${n(s.visits_30)}${s.visits_7?` \u00b7 ${n(s.visits_7)} this week`:''}</span></div>`).join("") || '<div class="ana-row"><span>No visits yet</span></div>'}</div>
+      <div class="ana-box"><h3>Instagram visits by campaign tag (30 days)</h3>${camps.map(c=>`<div class="ana-row"><span>${bpEsc(c.campaign)}</span><span>${n(c.visits_30)}</span></div>`).join("") || '<div class="ana-row"><span>No Instagram visits yet</span></div>'}</div>
+    </div>
+    <div class="ana-box" style="margin-top:14px"><h3>Views by page (30 days)</h3>${pageRows || '<div class="ana-row"><span>No page views yet</span></div>'}</div>`;
 }
 
 /* ================= BLOG ================= */
