@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- admin.html build: cms-live-v37-compact-leads -->
+<!-- admin.html build: cms-live-v38-followups-layout -->
 <meta charset="utf-8">
 <link rel="icon" href="/favicon-admin.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-admin-32.png" sizes="32x32" type="image/png">
@@ -314,6 +314,39 @@
   .pc-move{width:100%;font-size:.6rem}
   .pipe-empty{font-family:var(--util);font-size:.66rem;color:var(--taupe);padding:8px 0}
   .tpl-group{margin-bottom:26px}
+  /* follow ups: one collapsible card per form, full width */
+  .fu-label{font-family:var(--util);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);font-weight:600;margin:0 0 10px;display:flex;gap:12px;flex-wrap:wrap;align-items:baseline}
+  .fu-label span{font-weight:400;letter-spacing:.06em;text-transform:none;font-size:.8rem;color:var(--ink-soft)}
+  .fu-seq{border:1px solid var(--line);background:var(--cream);margin-bottom:12px}
+  .fu-seq > summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto auto 18px;gap:18px;align-items:center;padding:16px 20px}
+  .fu-seq > summary::-webkit-details-marker{display:none}
+  .fu-seq > summary:hover{background:var(--cream-2)}
+  .fu-seq .fs-name{font-family:var(--disp);font-weight:600;font-size:1.2rem;line-height:1.1}
+  .fu-seq .fs-count,.fu-seq .fs-days{font-family:var(--util);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);white-space:nowrap}
+  .fu-seq .fs-count b{color:var(--ink);font-weight:600}
+  .fu-seq .fs-off{margin-left:.6em;color:var(--gold-deep)}
+  .fu-seq .fs-chev{width:9px;height:9px;border-right:1.5px solid var(--ink-soft);border-bottom:1.5px solid var(--ink-soft);transform:rotate(45deg);margin-top:-4px;transition:transform .2s}
+  .fu-seq[open] .fs-chev{transform:rotate(-135deg);margin-top:4px}
+  .fu-seq[open] > summary{border-bottom:1px solid var(--line)}
+  .fu-steps .fu-head,.fu-steps .fu-step{display:grid;grid-template-columns:90px minmax(0,1fr) 90px auto;gap:20px;align-items:center;padding:12px 20px}
+  .fu-steps .fu-head{font-family:var(--util);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--taupe);border-bottom:1px solid var(--line);padding-top:10px;padding-bottom:10px}
+  .fu-steps .fu-step{border-bottom:1px solid var(--line);cursor:pointer}
+  .fu-steps .fu-step:hover{background:var(--cream-2)}
+  .fu-steps .fu-step.is-off{opacity:.55}
+  .fu-steps .fu-day{font-family:var(--util);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;font-weight:600}
+  .fu-steps .fu-subj{font-family:var(--disp);font-weight:600;font-size:1.08rem;line-height:1.15}
+  .fu-steps .fu-prev{color:var(--ink-soft);font-size:.9rem;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fu-steps .fu-st{font-family:var(--util);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--green)}
+  .fu-steps .fu-step.is-off .fu-st{color:var(--ink-soft)}
+  .fu-steps .fu-add{padding:12px 20px}
+  @media(max-width:760px){
+    .fu-seq > summary{grid-template-columns:minmax(0,1fr) 18px;grid-template-areas:"n c" "k c" "d c";gap:4px 12px;padding:14px 16px}
+    .fu-seq .fs-name{grid-area:n}.fu-seq .fs-count{grid-area:k}.fu-seq .fs-days{grid-area:d;white-space:normal}.fu-seq .fs-chev{grid-area:c}
+    .fu-steps .fu-head{display:none}
+    .fu-steps .fu-step{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"d s e" "x x x";gap:4px 12px;padding:12px 16px}
+    .fu-steps .fu-day{grid-area:d}.fu-steps .fu-st{grid-area:s;justify-self:start}.fu-steps .fu-edit{grid-area:e}.fu-steps .fu-text{grid-area:x}
+    .fu-steps .fu-add{padding:12px 16px}
+  }
   .fu-switch{border:1px solid var(--line,#E7DECC);background:var(--cream-2);padding:18px 20px;margin:0 0 28px}
   .fu-switch .fu-top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
   .fu-switch .fu-state{font-family:var(--disp);font-weight:600;font-size:1.15rem}
@@ -476,7 +509,7 @@
     <button class="btn gold" onclick="login()">Sign in</button>
     <div class="pwerr" id="pwErr"></div>
   </div>
-  <div class="gatehint">Sign in with your Supabase admin account. &nbsp;build cms-live-v37-compact-leads</div>
+  <div class="gatehint">Sign in with your Supabase admin account. &nbsp;build cms-live-v38-followups-layout</div>
 </div>
 
 <div class="topbar">
@@ -603,6 +636,7 @@
       </div>
       <p class="fu-help" id="fuHelp">While this is off, no lead gets a follow-up email. The send-from address must be on a domain you have verified in Resend. When you turn it on, only leads who come in from that moment get emails, so older leads are never emailed in a batch. Replies go to your alert inbox.</p>
     </div>
+    <div class="fu-label">Email sequences <span>Tap a form to see and edit its emails</span></div>
     <div id="tplList"></div>
     <div class="note">Each form type has its own sequence. Day 0 sends shortly after the lead arrives; later steps count from the same moment. Sequences only run for leads in New or Contacted, and never for a paused lead.</div>
   </div>
@@ -2098,22 +2132,40 @@ function renderPipeline(){
 }
 
 const TPL_LABELS = {open_house:"Open House", valuation:"Home Valuation", contact:"Contact Form", yard_sign:"Yard Sign", repair_checklist:"Repair Checklist", home_staging_guide:"Staging Guide"};
+const FU_OPEN = new Set();
 function renderFollowups(){
   const el = $("#tplList");
   const groups = {};
   TEMPLATES.forEach(t => { (groups[t.form_type] = groups[t.form_type] || []).push(t); });
-  el.innerHTML = Object.keys(groups).map(ft => `
-    <div class="tpl-group">
-      <div class="tpl-gh">${TPL_LABELS[ft]||ft}<button class="btn ghost sm" onclick="openTemplate(null,'${ft}')">+ Add step</button></div>
-      <div class="rows">${groups[ft].map(t => `
-        <div class="row ${t.active?'':'is-hidden'}" onclick="openTemplate('${t.id}')">
-          <div class="rmeta" style="min-width:0">
-            <div class="addr">Day ${t.day_offset}: ${esc(t.subject)}${t.active?'':'<span class="hidden-tag">Off</span>'}</div>
-            <div class="specs" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60ch">${esc((t.body||"").split("\n").filter(Boolean)[0]||"")}</div>
+  const order = Object.keys(TPL_LABELS).filter(k => groups[k]).concat(Object.keys(groups).filter(k => !TPL_LABELS[k]));
+  el.innerHTML = order.map(ft => {
+    const list = groups[ft].slice().sort((a,b) => (a.step-b.step) || (a.day_offset-b.day_offset));
+    const off = list.filter(t => !t.active).length;
+    const days = list.map(t => t.day_offset).join(", ");
+    return `
+    <details class="fu-seq" data-ft="${esc(ft)}" ${FU_OPEN.has(ft)?'open':''} ontoggle="this.open?FU_OPEN.add(this.dataset.ft):FU_OPEN.delete(this.dataset.ft)">
+      <summary>
+        <span class="fs-name">${esc(TPL_LABELS[ft]||ft)}</span>
+        <span class="fs-count"><b>${list.length}</b> email${list.length===1?'':'s'}${off?`<span class="fs-off">${off} off</span>`:''}</span>
+        <span class="fs-days">Day ${esc(days)}</span>
+        <span class="fs-chev" aria-hidden="true"></span>
+      </summary>
+      <div class="fu-steps">
+        <div class="fu-head"><span>Sends</span><span>Email</span><span>Status</span><span></span></div>
+        ${list.map(t => `
+        <div class="fu-step ${t.active?'':'is-off'}" onclick="openTemplate('${t.id}')">
+          <span class="fu-day">Day ${t.day_offset}</span>
+          <div class="fu-text" style="min-width:0">
+            <div class="fu-subj">${esc(t.subject)}</div>
+            <div class="fu-prev">${esc((t.body||"").split("\n").filter(l => l.trim() && !/^hi\b/i.test(l.trim()))[0]||"")}</div>
           </div>
-          <div class="ractions"><button class="btn ghost sm" onclick="event.stopPropagation();openTemplate('${t.id}')">Edit</button></div>
-        </div>`).join("")}</div>
-    </div>`).join("");
+          <span class="fu-st">${t.active?'On':'Off'}</span>
+          <button class="btn ghost sm fu-edit" onclick="event.stopPropagation();openTemplate('${t.id}')">Edit</button>
+        </div>`).join("")}
+        <div class="fu-add"><button class="btn ghost sm" onclick="openTemplate(null,'${esc(ft)}')">+ Add step</button></div>
+      </div>
+    </details>`;
+  }).join("");
 }
 
 let tplFormType = null;
