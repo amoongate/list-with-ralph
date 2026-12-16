@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- blog-post build: blog-post-v8-callout-box -->
+<!-- blog-post build: blog-post-v9-download-box -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <meta charset="UTF-8">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -594,6 +594,18 @@
   .prose .cbox a.btn.gold:hover{color:var(--gold-deep)}
   .prose .cbox a.btn.ghost{color:var(--ink);border-color:var(--ink)}
   .prose .cbox a.btn.ghost:hover{color:var(--cream)}
+  .dlform{margin-top:18px}
+  .dlgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px 14px}
+  .dlf label{display:block;font-family:var(--util);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px}
+  .dlf input{width:100%;box-sizing:border-box;font:inherit;font-size:1rem;padding:.7em .8em;border:1px solid var(--line);background:var(--cream);color:var(--ink);border-radius:0}
+  .dlf input:focus{outline:none;border-color:var(--gold-deep);background:#fff}
+  .dlhp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .dlact{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px}
+  .dlerr{font-family:var(--util);font-size:.72rem;letter-spacing:.04em;color:#b9442f}
+  .dldone{margin-top:4px;font-size:1.05rem;color:var(--ink)}
+  .dldone .btn{margin-top:12px}
+  .prose .dlform a.btn.gold{color:var(--ink)}
+  @media (max-width:760px){.dlgrid{grid-template-columns:1fr}.dlact .btn{width:100%;justify-content:center}}
   @media (max-width:640px){.cbox{padding:24px 20px 24px}.cbox .cbtns{flex-direction:column}.cbox .cbtns .btn{justify-content:center;text-align:center}}
   .homes{background:var(--cream-2);padding:clamp(48px,8vh,80px) 0;border-top:1px solid var(--line)}
   .homes .head{text-align:center;margin-bottom:26px}
@@ -787,6 +799,44 @@
     if(e.key === "Escape") close();
     else if(e.key === "ArrowRight") go(1);
     else if(e.key === "ArrowLeft") go(-1);
+  });
+})();
+</script>
+<script>
+/* Download boxes in articles: save the lead, then open the file */
+(function(){
+  var SBD = null;
+  function client(){ if(!SBD && window.supabase) SBD = window.supabase.createClient("https://emguqhnftdvhbufcddtz.supabase.co","sb_publishable_emkrL8EVhWO0CAH4R0Wiug_BZtPGv9T"); return SBD; }
+  document.addEventListener("submit", async function(e){
+    var f = e.target;
+    if(!f || !f.classList || !f.classList.contains("dlform")) return;
+    e.preventDefault();
+    var err = f.querySelector(".dlerr"); err.textContent = "";
+    function v(n){ var el = f.querySelector('[name="'+n+'"]'); return el ? el.value.trim() : ""; }
+    if(v("hp")) return;
+    var name = v("name"), email = v("email"), phone = v("phone");
+    if(!name || !email || email.indexOf("@") < 1 || phone.replace(/\D/g,"").length < 7){
+      err.textContent = "Please add your name, a valid email, and your phone number.";
+      return;
+    }
+    var btn = f.querySelector('[type="submit"]'); btn.disabled = true;
+    var file = f.getAttribute("data-file");
+    var slug = (location.pathname.match(/\/blog\/([^\/?#]+)/) || [])[1] || "";
+    try{
+      var c = client();
+      if(!c) throw new Error("no client");
+      var r = await c.from("leads").insert({ source: f.getAttribute("data-source") || "download", name: name, email: email, phone: phone, details: { download: file.split("/").pop(), page: slug ? "/blog/" + decodeURIComponent(slug) : location.pathname } });
+      if(r && r.error) throw r.error;
+    }catch(ex){
+      console.error("Download lead save failed:", ex);
+      btn.disabled = false;
+      err.textContent = "Something went wrong. Please try again, or call or text Ralph at 909.645.4394.";
+      return;
+    }
+    f.querySelector(".dlgrid").style.display = "none";
+    f.querySelector(".dlact").style.display = "none";
+    f.querySelector(".dldone").hidden = false;
+    try{ window.open(file, "_blank", "noopener"); }catch(x){}
   });
 })();
 </script>

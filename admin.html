@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- admin.html build: cms-live-v34-callout-box -->
+<!-- admin.html build: cms-live-v35-download-box -->
 <meta charset="utf-8">
 <link rel="icon" href="/favicon-admin.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-admin-32.png" sizes="32x32" type="image/png">
@@ -445,7 +445,7 @@
     <button class="btn gold" onclick="login()">Sign in</button>
     <div class="pwerr" id="pwErr"></div>
   </div>
-  <div class="gatehint">Sign in with your Supabase admin account. &nbsp;build cms-live-v34-callout-box</div>
+  <div class="gatehint">Sign in with your Supabase admin account. &nbsp;build cms-live-v35-download-box</div>
 </div>
 
 <div class="topbar">
@@ -740,7 +740,7 @@
     <p class="bp-sec">The article</p>
     <div class="bp-bodywrap" id="bpBodyWrap">
     <div class="bp-bodyhead"><span class="bp-words" id="bpWords"></span><button type="button" class="btn ghost sm" id="bpFullBtn" onclick="bpToggleFull()">Full screen</button></div>
-    <div class="bp-help">Start a line with <b>## </b> for a heading, <b>- </b> for a bullet. Use <b>*word*</b> for gold italic in headings, <b>**word**</b> for bold, and <b>[text](https://...)</b> for a link. Leave a blank line between paragraphs. For a call-to-action box, put <b>[box Your label]</b> on its own line, then a <b>### </b> title, your text, and any button links each on their own line, then <b>[/box]</b>.<span id="bpSlotHelp"> Put <b>[before-after]</b> or <b>[quote]</b> on their own line to place those.</span></div>
+    <div class="bp-help">Start a line with <b>## </b> for a heading, <b>- </b> for a bullet. Use <b>*word*</b> for gold italic in headings, <b>**word**</b> for bold, and <b>[text](https://...)</b> for a link. Leave a blank line between paragraphs. For a call-to-action box, put <b>[box Your label]</b> on its own line, then a <b>### </b> title, your text, and any button links each on their own line, then <b>[/box]</b>. To let readers download a PDF after they give their name, email and phone, add a line like <b>[download /toolkit/home_staging_guide.pdf | Download the guide]</b> inside the box.<span id="bpSlotHelp"> Put <b>[before-after]</b> or <b>[quote]</b> on their own line to place those.</span></div>
     <div class="fld"><textarea id="bp_body" rows="24" oninput="bpCountWords()"></textarea></div>
     </div>
 
@@ -1475,6 +1475,7 @@ const SOURCE = {
   valuation:{label:"Valuation", cls:"vl"},
   yard_sign:{label:"Yard Sign", cls:"ys"},
   repair_checklist:{label:"Repair Checklist", cls:"rc"},
+  home_staging_guide:{label:"Staging Guide", cls:"rc"},
   referral:{label:"Referral", cls:"rf"},
   instagram:{label:"Instagram", cls:"ig"},
   facebook:{label:"Facebook", cls:"fb"},
@@ -1482,7 +1483,7 @@ const SOURCE = {
   phone_call:{label:"Phone Call", cls:"pc"},
   other:{label:"Other", cls:"ot"}
 };
-const SORDER = ["open_house","contact","valuation","yard_sign","repair_checklist","referral","instagram","facebook","zillow","phone_call","other"];
+const SORDER = ["open_house","contact","valuation","yard_sign","repair_checklist","home_staging_guide","referral","instagram","facebook","zillow","phone_call","other"];
 
 /* sample leads (stand-ins for real form submissions) */
 let LEADS = [];
@@ -1556,7 +1557,7 @@ function renderLeads(){
         <div class="lead-snip">${esc(leadSnippet(l))}</div>
       </div>
       <div class="lead-side">
-        <span class="badge ${SOURCE[l.source].cls}">${SOURCE[l.source].label}</span>
+        <span class="badge ${(SOURCE[l.source]||SOURCE.other).cls}">${SOURCE[l.source]?SOURCE[l.source].label:l.source}</span>
         <div class="lead-date">${dateFmt(l.created)}</div>
         <select class="stage-sel s-${l.stage}" onclick="event.stopPropagation()" onchange="setLeadStage('${l.id}', this.value)">${STAGES.map(x=>`<option value="${x[0]}" ${l.stage===x[0]?'selected':''}>${x[1]}</option>`).join("")}</select>
       </div>
@@ -1581,7 +1582,8 @@ const LEAD_FIELDS = {
   contact:[["topic","Topic"],["message","Message"]],
   valuation:[["timeframe","Timeframe"],["address","Property address"],["beds","Beds"],["baths","Baths"],["sqft","Sq ft"],["message","Notes"]],
   yard_sign:[["interest","Interested in"],["address","Property"],["message","Message"]],
-  repair_checklist:[["timeline","Selling timeline"]]
+  repair_checklist:[["timeline","Selling timeline"],["download","Downloaded"],["page","From page"]],
+  home_staging_guide:[["download","Downloaded"],["page","From page"]]
 };
 function openLead(id){
   currentLead = id;
@@ -1604,7 +1606,7 @@ function buildLead(){
   $("#leadBody").innerHTML = `
     <div class="lead-detail">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap">
-        <span class="badge ${SOURCE[l.source].cls}">${SOURCE[l.source].label}</span>
+        <span class="badge ${(SOURCE[l.source]||SOURCE.other).cls}">${SOURCE[l.source]?SOURCE[l.source].label:l.source}</span>
         <span style="font-family:var(--util);font-size:.72rem;letter-spacing:.04em;color:var(--taupe)">${l.status==='new'?'New':'Contacted'} \u00b7 ${dateFmt(l.created)}</span>
       </div>
       <div class="lead-actions">
@@ -1998,7 +2000,7 @@ function renderPipeline(){
   }).join("");
 }
 
-const TPL_LABELS = {open_house:"Open House", valuation:"Home Valuation", contact:"Contact Form", yard_sign:"Yard Sign", repair_checklist:"Repair Checklist"};
+const TPL_LABELS = {open_house:"Open House", valuation:"Home Valuation", contact:"Contact Form", yard_sign:"Yard Sign", repair_checklist:"Repair Checklist", home_staging_guide:"Staging Guide"};
 function renderFollowups(){
   const el = $("#tplList");
   const groups = {};

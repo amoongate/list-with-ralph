@@ -1,4 +1,4 @@
-/* blog-render.js  (build: blog-render-v9-callout-box)
+/* blog-render.js  (build: blog-render-v10-download-box)
    One renderer for the blog, used in two places:
    - in the browser by blog.html and blog-post.html
    - on the server by api/post.js, so search engines get the full article
@@ -12,6 +12,8 @@
      [box Small label]  starts a call-to-action box, [/box] ends it. Inside: ### title, paragraphs,
                       and a line that is only a link becomes a button (first gold, the rest outlined;
                       tel: links allowed for buttons)
+                      [download /toolkit/file.pdf | Button label] inside a box adds a short form
+                      (name, email, phone). The lead is saved, then the file opens.
 */
 (function (root) {
   "use strict";
@@ -38,15 +40,33 @@
     return String(t == null ? "" : t).replace(/\*\*?([^*]+)\*\*?/g, "$1").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
   }
   // A call-to-action box inside an article. Lines that are only a link become buttons.
+  // Download form inside a box: the lead source comes from the file name (home_staging_guide.pdf -> home_staging_guide)
+  function downloadForm(file, label) {
+    var name = (file.split("/").pop() || "").replace(/\.[a-z0-9]+$/i, "");
+    var source = name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "download";
+    var id = "dl_" + source;
+    return '<form class="dlform" data-file="' + esc(file) + '" data-source="' + esc(source) + '" novalidate>' +
+      '<div class="dlgrid">' +
+      '<div class="dlf"><label for="' + id + '_n">Name</label><input id="' + id + '_n" name="name" type="text" autocomplete="name" required></div>' +
+      '<div class="dlf"><label for="' + id + '_e">Email</label><input id="' + id + '_e" name="email" type="email" autocomplete="email" required></div>' +
+      '<div class="dlf"><label for="' + id + '_p">Phone</label><input id="' + id + '_p" name="phone" type="tel" autocomplete="tel" required></div>' +
+      "</div>" +
+      '<div class="dlhp" aria-hidden="true"><label for="' + id + '_h">Do not fill this in</label><input id="' + id + '_h" name="hp" type="text" tabindex="-1" autocomplete="off"></div>' +
+      '<div class="dlact"><button class="btn gold" type="submit">' + esc(label || "Download the guide") + '</button><span class="dlerr" role="alert"></span></div>' +
+      '<div class="dldone" hidden>Thank you! Your download is ready. <a class="btn gold" href="' + esc(file) + '" target="_blank" rel="noopener">Open it now</a></div>' +
+      "</form>";
+  }
   function calloutBox(label, lines) {
-    var btns = [], rest = [];
+    var btns = [], rest = [], forms = [];
     lines.forEach(function (raw) {
+      var d = raw.trim().match(/^\[download\s+(\/[^\s|\]]+\.pdf)\s*(?:\|\s*([^\]]*))?\]$/i);
+      if (d) { forms.push(downloadForm(d[1], (d[2] || "").trim())); return; }
       var m = raw.trim().match(/^\[([^\]]+)\]\(((?:https?:\/\/|\/|tel:)[^)\s]+)\)$/);
       if (m) btns.push('<a class="btn ' + (btns.length ? "ghost" : "gold") + '" href="' + esc(m[2]) + '">' + esc(plain(m[1])) + "</a>");
       else rest.push(raw);
     });
     return '<aside class="cbox">' + (label ? '<p class="eyebrow">' + esc(label) + "</p>" : "") +
-      blocks(rest.join("\n")) + (btns.length ? '<div class="cbtns">' + btns.join("") + "</div>" : "") + "</aside>";
+      blocks(rest.join("\n")) + forms.join("") + (btns.length ? '<div class="cbtns">' + btns.join("") + "</div>" : "") + "</aside>";
   }
   function blocks(text, slots) {
     slots = slots || {};

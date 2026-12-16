@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- repair build: repair-gate-v2 -->
+<!-- repair build: repair-gate-v3-phone -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <meta charset="UTF-8">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -488,7 +488,7 @@
         <div class="ck-grid">
           <div class="ckf"><label for="ck_name">Name</label><input id="ck_name" name="name" type="text" autocomplete="name" required></div>
           <div class="ckf"><label for="ck_email">Email</label><input id="ck_email" name="email" type="email" autocomplete="email" required></div>
-          <div class="ckf"><label for="ck_phone">Phone (optional)</label><input id="ck_phone" name="phone" type="tel" autocomplete="tel"></div>
+          <div class="ckf"><label for="ck_phone">Phone</label><input id="ck_phone" name="phone" type="tel" autocomplete="tel" required></div>
           <div class="ckf"><label for="ck_when">Thinking of selling? (optional)</label><select id="ck_when"><option value="">Select one</option><option>Within 3 months</option><option>3 to 6 months</option><option>6+ months</option><option>Just curious</option></select></div>
         </div>
         <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label for="ck_hp">Do not fill this in</label><input id="ck_hp" type="text" tabindex="-1" autocomplete="off"></div>
@@ -669,7 +669,7 @@
     var email = document.getElementById("ck_email").value.trim();
     var phone = document.getElementById("ck_phone").value.trim();
     var when = document.getElementById("ck_when").value;
-    if(!name || !email || email.indexOf("@") < 1){ err.textContent = "Please add your name and a valid email."; return; }
+    if(!name || !email || email.indexOf("@") < 1 || phone.replace(/\D/g,"").length < 7){ err.textContent = "Please add your name, a valid email, and your phone number."; return; }
     var btn = document.getElementById("ckSubmit");
     btn.disabled = true;
     try{
