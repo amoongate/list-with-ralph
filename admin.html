@@ -2159,7 +2159,7 @@ function renderFollowups(){
             <div class="fu-subj">${esc(t.subject)}</div>
             <div class="fu-prev">${esc((t.body||"").split("\n").filter(l => l.trim() && !/^hi\b/i.test(l.trim()))[0]||"")}</div>
           </div>
-          <span class="fu-st">${t.active?'On':'Off'}</span>
+          <span class="fu-st">${t.active?'Active':'Off'}</span>
           <button class="btn ghost sm fu-edit" onclick="event.stopPropagation();openTemplate('${t.id}')">Edit</button>
         </div>`).join("")}
         <div class="fu-add"><button class="btn ghost sm" onclick="openTemplate(null,'${esc(ft)}')">+ Add step</button></div>
