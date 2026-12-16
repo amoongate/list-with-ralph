@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- payment-comparison build: payment-db-v1 -->
+<!-- payment-comparison build: payment-solar-v1 -->
 <meta name="robots" content="noindex, nofollow">
 <style>html{visibility:hidden}</style>
 <title>Payment Comparison | List With Ralph</title>
@@ -322,7 +322,7 @@ window.SB_READY = (async function(){
   <div class="legend">
     <div class="lg"><span class="sw" style="background:var(--c-pi)"></span>Principal and interest</div>
     <div class="lg"><span class="sw" style="background:var(--c-tax)"></span>Property tax</div>
-    <div class="lg"><span class="sw" style="background:var(--c-mr)"></span>Mello-Roos or special assessment</div>
+    <div class="lg"><span class="sw" style="background:var(--c-mr)"></span>Solar</div>
     <div class="lg"><span class="sw" style="background:var(--c-hoa)"></span>HOA</div>
     <div class="lg"><span class="sw" style="background:var(--c-pmi)"></span>Mortgage insurance</div>
     <div class="lg"><span class="sw" style="background:var(--c-ins)"></span>Homeowners insurance</div>
@@ -372,7 +372,7 @@ window.SB_READY = (async function(){
     <div class="ps-legend">
       <div class="lg"><span class="sw" style="background:var(--c-pi)"></span>Principal and interest</div>
       <div class="lg"><span class="sw" style="background:var(--c-tax)"></span>Property tax</div>
-      <div class="lg"><span class="sw" style="background:var(--c-mr)"></span>Mello-Roos</div>
+      <div class="lg"><span class="sw" style="background:var(--c-mr)"></span>Solar</div>
       <div class="lg"><span class="sw" style="background:var(--c-hoa)"></span>HOA</div>
       <div class="lg"><span class="sw" style="background:var(--c-pmi)"></span>Mortgage insurance</div>
       <div class="lg"><span class="sw" style="background:var(--c-ins)"></span>Homeowners insurance</div>
@@ -402,7 +402,7 @@ function seed(kind){
       downMode:"pct", downPct:10, downAmt:69990,
       rate:5.5, term:30, rateNote:"Builder promotional rate",
       taxMode:"pct", taxPct:1.10, taxAmt:642,
-      mello:195, hoa:145,
+      solar:0, hoa:145,
       pmiAuto:true, pmiRate:0.41,
       ins:145, photo:"",
       incentives:"$15,000 toward closing costs\nRate buydown paid by builder\nWindow blinds and appliances included"
@@ -414,7 +414,7 @@ function seed(kind){
     downMode:"pct", downPct:10, downAmt:67500,
     rate:6.5, term:30, rateNote:"",
     taxMode:"pct", taxPct:1.20, taxAmt:675,
-    mello:0, hoa:65,
+    solar:0, hoa:65,
     pmiAuto:true, pmiRate:0.41,
     ins:135, photo:"",
     incentives:""
@@ -486,17 +486,17 @@ function calc(h){
   }
 
   var tax = h.taxMode === "pct" ? price * num(h.taxPct)/100/12 : num(h.taxAmt);
-  var mello = h.type === "new" ? num(h.mello) : 0;
+  var solar = num(h.solar);
   var hoa = num(h.hoa);
   var ins = num(h.ins);
 
   var pmiRate = h.pmiAuto ? autoPmi(ltv) : num(h.pmiRate);
   var pmi = ltv > 80 ? loan * pmiRate/100/12 : 0;
 
-  var total = pi + tax + mello + hoa + ins + pmi;
+  var total = pi + tax + solar + hoa + ins + pmi;
 
   return {price:price, down:down, downPct:downPct, loan:loan, ltv:ltv,
-          pi:pi, tax:tax, mello:mello, hoa:hoa, ins:ins,
+          pi:pi, tax:tax, solar:solar, hoa:hoa, ins:ins,
           pmi:pmi, pmiRate:pmiRate, total:total};
 }
 
@@ -619,7 +619,6 @@ function buildCard(idx){
     b.onclick = function(){
       h.type = t[0];
       seg.querySelectorAll("button").forEach(function(x){ x.classList.toggle("on", x.dataset.type === h.type); });
-      c.melloField.wrap.classList.toggle("hide", h.type !== "new");
       recalc();
     };
     seg.appendChild(b);
@@ -638,9 +637,9 @@ function buildCard(idx){
   /* bar */
   var bar = el("div","bar");
   var segs = {};
-  ["pi","tax","mello","hoa","pmi","ins"].forEach(function(k){
+  ["pi","tax","solar","hoa","pmi","ins"].forEach(function(k){
     var s = document.createElement("span");
-    s.style.background = "var(--c-" + (k === "mello" ? "mr" : k) + ")";
+    s.style.background = "var(--c-" + (k === "solar" ? "mr" : k) + ")";
     s.style.width = "0%";
     bar.appendChild(s);
     segs[k] = s;
@@ -658,17 +657,16 @@ function buildCard(idx){
   c.rate  = field("Interest rate", {sub:"Rate quoted by"});
   c.term  = field("Term", {select:[[30,"30 years"],[25,"25 years"],[20,"20 years"],[15,"15 years"],[10,"10 years"]]});
   c.tax   = field("Property tax", {units:[["pct","%/yr"],["amt","$/mo"]], hint:true});
-  c.melloField = field("Mello-Roos or CFD", {hint:true});
+  c.solarField = field("Solar (lease or loan)", {hint:false});
   c.hoa   = field("HOA dues", {hint:false});
   c.pmi   = field("Mortgage insurance", {units:[["auto","Auto"],["man","Set"]], hint:true});
   c.ins   = field("Homeowners insurance", {hint:false});
 
-  [c.price,c.down,c.rate,c.term,c.tax,c.melloField,c.hoa,c.pmi,c.ins].forEach(function(f){
+  [c.price,c.down,c.rate,c.term,c.tax,c.solarField,c.hoa,c.pmi,c.ins].forEach(function(f){
     fields.appendChild(f.wrap);
   });
   art.appendChild(fields);
 
-  if(h.type !== "new") c.melloField.wrap.classList.add("hide");
 
   /* incentives note */
   var notes = el("div","notes");
@@ -754,7 +752,7 @@ function buildCard(idx){
     };
   });
 
-  bind(c.melloField,"mello");
+  bind(c.solarField,"solar");
   bind(c.hoa,"hoa");
   bind(c.ins,"ins");
 
@@ -785,7 +783,7 @@ function buildCard(idx){
     c.term.input.value = h.term;
     if(document.activeElement !== c.tax.input)
       c.tax.input.value = h.taxMode === "pct" ? (Math.round(num(h.taxPct)*1000)/1000) + "%" : usd2(num(h.taxAmt));
-    if(document.activeElement !== c.melloField.input) c.melloField.input.value = usd2(num(h.mello)) + "/mo";
+    if(document.activeElement !== c.solarField.input) c.solarField.input.value = usd2(num(h.solar)) + "/mo";
     if(document.activeElement !== c.hoa.input) c.hoa.input.value = usd2(num(h.hoa)) + "/mo";
     if(document.activeElement !== c.ins.input) c.ins.input.value = usd2(num(h.ins)) + "/mo";
 
@@ -854,7 +852,7 @@ function recalc(){
       cd.delta.className = "delta up";
     }
 
-    ["pi","tax","mello","hoa","pmi","ins"].forEach(function(k){
+    ["pi","tax","solar","hoa","pmi","ins"].forEach(function(k){
       cd.segs[k].style.width = (r[k]/max*100) + "%";
       cd.segs[k].title = k + ": " + usd(r[k]) + "/mo";
     });
@@ -951,7 +949,7 @@ function buildSheet(res, min, lowIdx, max, leadHTML){
   html += "<tr class='ps-group'><th class='rl'>Monthly payment</th><td colspan='" + n + "'></td></tr>";
   html += row("Principal and interest", money("pi"));
   html += row("Property tax", money("tax"));
-  if(used("mello")) html += row("Mello-Roos or CFD", res.map(function(r){ return r.mello >= 0.5 ? usd(r.mello) : "None"; }));
+  if(used("solar")) html += row("Solar", res.map(function(r){ return r.solar >= 0.5 ? usd(r.solar) : "None"; }));
   if(used("hoa"))   html += row("HOA dues", res.map(function(r){ return r.hoa >= 0.5 ? usd(r.hoa) : "None"; }));
   if(used("pmi"))   html += row("Mortgage insurance", res.map(function(r){ return r.pmi >= 0.5 ? usd(r.pmi) : "Not required"; }));
   if(used("ins"))   html += row("Homeowners insurance", money("ins"));
@@ -960,8 +958,8 @@ function buildSheet(res, min, lowIdx, max, leadHTML){
   html += "<tr class='ps-bar'><th class='rl'></th>";
   res.forEach(function(r){
     var b = "<div class='psbar'>";
-    ["pi","tax","mello","hoa","pmi","ins"].forEach(function(k){
-      b += "<span style='width:" + (r[k]/max*100) + "%;background:var(--c-" + (k === "mello" ? "mr" : k) + ")'></span>";
+    ["pi","tax","solar","hoa","pmi","ins"].forEach(function(k){
+      b += "<span style='width:" + (r[k]/max*100) + "%;background:var(--c-" + (k === "solar" ? "mr" : k) + ")'></span>";
     });
     html += "<td>" + b + "</div></td>";
   });
@@ -1072,6 +1070,11 @@ function applySnapshot(data){
     Object.keys(base).forEach(function(k){
       if(h && h[k] !== undefined && h[k] !== null) base[k] = h[k];
     });
+    /* the Mello-Roos line was replaced by Solar; keep an old amount in the notes so it is not lost */
+    if(h && h.solar === undefined && num(h.mello) >= 0.5){
+      var mrNote = "Mello-Roos/CFD was " + usd(num(h.mello)) + "/mo (no longer counted; add it to the tax rate)";
+      if((base.incentives || "").indexOf(mrNote) < 0) base.incentives = (base.incentives ? base.incentives + "\n" : "") + mrNote;
+    }
     return base;
   });
   while(clean.length < 2) clean.push(seed("resale"));
