@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- admin.html build: cms-live-v35-download-box -->
+<!-- admin.html build: cms-live-v36-followup-switch -->
 <meta charset="utf-8">
 <link rel="icon" href="/favicon-admin.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-admin-32.png" sizes="32x32" type="image/png">
@@ -295,6 +295,15 @@
   .pc-move{width:100%;font-size:.6rem}
   .pipe-empty{font-family:var(--util);font-size:.66rem;color:var(--taupe);padding:8px 0}
   .tpl-group{margin-bottom:26px}
+  .fu-switch{border:1px solid var(--line,#E7DECC);background:var(--cream-2);padding:18px 20px;margin:0 0 28px}
+  .fu-switch .fu-top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+  .fu-switch .fu-state{font-family:var(--disp);font-weight:600;font-size:1.15rem}
+  .fu-switch .fu-state b{color:var(--ink-soft)}
+  .fu-switch .fu-state b.on{color:var(--green)}
+  .fu-switch .fu-from{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+  .fu-switch .fu-from label{font-family:var(--util);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+  .fu-switch .fu-from input{flex:1;min-width:240px;padding:9px 11px;border:1px solid var(--line,#E7DECC);background:#fff;font:inherit}
+  .fu-switch .fu-help{font-size:.85rem;color:var(--ink-soft);margin:12px 0 0;line-height:1.55}
   .tpl-gh{font-family:var(--disp);font-weight:600;font-size:1.15rem;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
   .ana-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:22px}
   .ana-card{background:#fff;border:1px solid var(--line);padding:18px 20px}
@@ -445,7 +454,7 @@
     <button class="btn gold" onclick="login()">Sign in</button>
     <div class="pwerr" id="pwErr"></div>
   </div>
-  <div class="gatehint">Sign in with your Supabase admin account. &nbsp;build cms-live-v35-download-box</div>
+  <div class="gatehint">Sign in with your Supabase admin account. &nbsp;build cms-live-v36-followup-switch</div>
 </div>
 
 <div class="topbar">
@@ -557,6 +566,18 @@
   <!-- ===== FOLLOW UPS VIEW ===== -->
   <div id="followupsView" style="display:none">
     <div class="viewhead"><div><p class="eyebrow">Automated email sequences</p><h1>Follow <em>ups</em>.</h1></div></div>
+    <div class="fu-switch" id="fuSwitch">
+      <div class="fu-top">
+        <div class="fu-state">Sending to leads: <b id="fuState">Off</b></div>
+        <button class="btn gold sm" id="fuToggle" onclick="toggleFollowupSending()">Turn on</button>
+      </div>
+      <div class="fu-from">
+        <label for="fuFrom">Send from</label>
+        <input id="fuFrom" type="text" placeholder="Ralph Richardson &lt;ralph@yourdomain.com&gt;">
+        <button class="btn ghost sm" onclick="saveFollowupFrom()">Save</button>
+      </div>
+      <p class="fu-help" id="fuHelp">While this is off, no lead gets a follow-up email. The send-from address must be on a domain you have verified in Resend. When you turn it on, only leads who come in from that moment get emails, so older leads are never emailed in a batch. Replies go to your alert inbox.</p>
+    </div>
     <div id="tplList"></div>
     <div class="note">Each form type has its own sequence. Day 0 sends shortly after the lead arrives; later steps count from the same moment. Sequences only run for leads in New or Contacted, and never for a paused lead.</div>
   </div>
@@ -809,7 +830,7 @@ function loginError(msg){
 async function enterApp(){
   document.getElementById("gate").classList.add("hidden");
   setView("leads");
-  await Promise.all([loadListings(), loadLeads(), loadReviews(), loadTemplates(), loadBlocked(), loadPosts(), loadTakePhoto()]);
+  await Promise.all([loadListings(), loadLeads(), loadReviews(), loadTemplates(), loadFollowSwitch(), loadBlocked(), loadPosts(), loadTakePhoto()]);
 }
 async function signOut(){
   await sb.auth.signOut();
@@ -2496,6 +2517,50 @@ function canvasToItem(src, maxW){
     const finish = b => resolve({ blob: b, size: b ? b.size : 0, origSize: b ? b.size : 0, name: "cropped.webp" });
     c.toBlob(b => { if(b && b.type === "image/webp"){ finish(b); } else { c.toBlob(b2 => finish(b2), "image/jpeg", 0.85); } }, "image/webp", 0.82);
   });
+}
+
+/* ---------- Follow-up sending switch (site_settings) ---------- */
+let FU = { on:false, from:"", since:"" };
+async function loadFollowSwitch(){
+  const { data, error } = await sb.from("site_settings").select("key,value,updated_at").in("key", ["followups_enabled","followups_from"]);
+  if(error) return;
+  (data||[]).forEach(r => {
+    if(r.key==="followups_enabled"){ FU.on = r.value==="true"; FU.since = r.updated_at||""; }
+    if(r.key==="followups_from") FU.from = r.value||"";
+  });
+  renderFollowSwitch();
+}
+function renderFollowSwitch(){
+  const st = $("#fuState"), b = $("#fuToggle"), f = $("#fuFrom");
+  if(!st) return;
+  st.textContent = FU.on ? "On" : "Off";
+  st.className = FU.on ? "on" : "";
+  b.textContent = FU.on ? "Turn off" : "Turn on";
+  b.className = FU.on ? "btn ghost sm" : "btn gold sm";
+  if(f && document.activeElement!==f) f.value = FU.from;
+  if(FU.on && FU.since) $("#fuHelp").textContent = "On since " + dateFmt(FU.since) + ". Leads who came in since then get their sequence, checked every hour. Paused leads and leads past Contacted are skipped. Replies go to your alert inbox.";
+}
+function validFrom(v){ return /@[^\s@>]+\.[^\s@>]+/.test(v) && !/resend\.dev/i.test(v); }
+async function saveFollowupFrom(){
+  const v = $("#fuFrom").value.trim();
+  if(v && !validFrom(v)){ toast("Use an address on your own domain, verified in Resend."); return; }
+  const { error } = await sb.from("site_settings").upsert({ key:"followups_from", value:v, updated_at:new Date().toISOString() });
+  if(error){ toast("Couldn't save: "+error.message); return; }
+  FU.from = v; toast("Send-from address saved");
+}
+async function toggleFollowupSending(){
+  const turnOn = !FU.on;
+  if(turnOn){
+    const v = $("#fuFrom").value.trim();
+    if(!validFrom(v)){ toast("Add a send-from address on your verified domain first."); return; }
+    if(v!==FU.from) await saveFollowupFrom();
+    if(!confirm("Turn on follow-up emails? Every lead who comes in from now on will get the active emails for their form, in your name.")) return;
+  }
+  const now = new Date().toISOString();
+  const { error } = await sb.from("site_settings").upsert({ key:"followups_enabled", value: turnOn ? "true" : "false", updated_at: now });
+  if(error){ toast("Couldn't change it: "+error.message); return; }
+  FU.on = turnOn; FU.since = now; renderFollowSwitch();
+  toast(turnOn ? "Follow-up emails are on" : "Follow-up emails are off");
 }
 
 /* ---------- Ralph's take photo (site_settings) ---------- */
