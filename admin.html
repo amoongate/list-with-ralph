@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- admin.html build: cms-live-v36-followup-switch -->
+<!-- admin.html build: cms-live-v37-compact-leads -->
 <meta charset="utf-8">
 <link rel="icon" href="/favicon-admin.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-admin-32.png" sizes="32x32" type="image/png">
@@ -255,15 +255,33 @@
   .views{color:var(--gold-deep)}
   .rp-tag{display:inline-block;margin-left:.6em;font-family:var(--util);font-size:.55rem;letter-spacing:.14em;text-transform:uppercase;background:var(--green);color:#fff;padding:.3em .6em;vertical-align:middle}
 
-  .lead-row{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;padding:15px 18px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .2s}
+  .lead-row{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .2s}
   .lead-row:last-child{border-bottom:0}
   .lead-row:hover{background:var(--cream-2)}
   .lead-row.is-new{box-shadow:inset 3px 0 0 var(--gold)}
-  .lead-name{font-family:var(--disp);font-weight:600;font-size:1.18rem;display:flex;align-items:center;gap:.5em;line-height:1.1}
+  .lead-name{font-family:var(--disp);font-weight:600;font-size:1.04rem;display:flex;align-items:center;gap:.5em;line-height:1.1}
   .newdot{width:8px;height:8px;border-radius:50%;background:var(--gold-deep);display:inline-block;flex:none}
-  .lead-contact{color:var(--ink-soft);font-size:.96rem;margin-top:3px}
-  .lead-snip{font-family:var(--util);font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);margin-top:7px}
-  .lead-side{display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex:none}
+  .lead-contact{color:var(--ink-soft);font-size:.9rem;margin-top:2px;overflow-wrap:anywhere}
+  .lead-snip{font-family:var(--util);font-size:.64rem;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);margin-top:3px}
+  .lead-snip:empty{display:none}
+  .lead-side{display:flex;flex-direction:row;align-items:center;gap:10px;flex:none}
+  .lead-side .badge{font-size:.56rem;padding:.45em .75em}
+  .lead-date{min-width:8.2em;text-align:right}
+  /* compact leads homepage */
+  .leads-head{margin-bottom:14px}
+  .leads-head h1{font-size:clamp(1.6rem,3vw,2.1rem)}
+  .lead-stats{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 22px;margin:0 0 14px;font-family:var(--util);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+  .lead-stats b{font-family:var(--disp);font-weight:700;font-size:1.3rem;letter-spacing:0;color:var(--ink);margin-right:.3em;text-transform:none}
+  .lead-stats .hl b{color:var(--gold-deep)}
+  .chip .n{opacity:.7;margin-left:.45em}
+  .lead-more{display:flex;justify-content:center;margin-top:12px}
+  .lead-comm{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 34px;background:var(--ink);color:var(--cream);padding:16px 20px;margin:0 0 14px}
+  .lead-comm .lc-n{font-family:var(--disp);font-weight:700;font-size:clamp(1.8rem,4vw,2.4rem);line-height:1;color:var(--gold-bright)}
+  .lead-comm .lc-n2{font-family:var(--disp);font-weight:600;font-size:1.35rem;line-height:1}
+  .lead-comm .lc-l{font-family:var(--util);font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--taupe);margin-top:6px}
+  .lead-comm .lc-miss{margin-left:auto;background:none;border:1px solid rgba(245,241,234,.35);color:var(--cream);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;padding:.6em .9em}
+  .lead-comm .lc-miss:hover{border-color:var(--gold);color:var(--gold-bright)}
+  .won-calc{font-family:var(--util);font-size:.68rem;letter-spacing:.04em;color:var(--green);margin:-4px 0 10px;min-height:1em}
   .lead-date{font-family:var(--util);font-size:.68rem;letter-spacing:.04em;color:var(--taupe)}
   .lead-stbtn{font-family:var(--util);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);background:transparent;color:var(--ink-soft);padding:.5em .85em}
   .lead-stbtn:hover{border-color:var(--ink-soft)}
@@ -291,6 +309,7 @@
   .pipe-card:hover{border-color:var(--gold)}
   .pc-name{font-family:var(--disp);font-weight:600;font-size:1rem;margin-bottom:5px}
   .pc-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+  .pc-comm{color:var(--green);font-weight:600}
   .pc-date{font-family:var(--util);font-size:.6rem;letter-spacing:.08em;color:var(--taupe);margin-bottom:8px}
   .pc-move{width:100%;font-size:.6rem}
   .pipe-empty{font-family:var(--util);font-size:.66rem;color:var(--taupe);padding:8px 0}
@@ -339,8 +358,11 @@
     .three{grid-template-columns:1fr 1fr}
     .gitem .gctrls{opacity:1}
     .viewhead{flex-direction:column;align-items:flex-start;gap:14px}
-    .lead-row{grid-template-columns:1fr;gap:12px}
-    .lead-side{flex-direction:row;align-items:center;flex-wrap:wrap;justify-content:flex-start}
+    .lead-row{grid-template-columns:1fr;gap:8px;padding:10px 14px}
+    .lead-side{flex-wrap:wrap;justify-content:flex-start;gap:8px}
+    .lead-date{min-width:0;text-align:left}
+    .lead-stats{gap:4px 16px}
+    .lead-comm .lc-miss{margin-left:0}
     .viewnav{order:-1}
   }
 
@@ -454,7 +476,7 @@
     <button class="btn gold" onclick="login()">Sign in</button>
     <div class="pwerr" id="pwErr"></div>
   </div>
-  <div class="gatehint">Sign in with your Supabase admin account. &nbsp;build cms-live-v36-followup-switch</div>
+  <div class="gatehint">Sign in with your Supabase admin account. &nbsp;build cms-live-v37-compact-leads</div>
 </div>
 
 <div class="topbar">
@@ -500,12 +522,13 @@
 
   <!-- ===== LEADS VIEW ===== -->
   <div id="leadsView">
-    <div class="viewhead">
+    <div class="viewhead leads-head">
       <div><p class="eyebrow">Every channel, one inbox</p><h1>Your <em>leads</em>.</h1></div>
-      <button class="btn gold" onclick="openAddLead()">+ Add lead</button>
+      <button class="btn gold sm" onclick="openAddLead()">+ Add lead</button>
     </div>
 
-    <div class="summary" id="leadSummary"></div>
+    <div class="lead-comm" id="leadComm"></div>
+    <div class="lead-stats" id="leadSummary"></div>
 
     <div class="toolbar">
       <div class="chips" id="leadChips"></div>
@@ -513,6 +536,7 @@
     </div>
 
     <div id="leadList"></div>
+    <div class="lead-more" id="leadMore"></div>
 
     <div class="note">
       These read live from your Supabase <b>leads</b> table, fed by the open house, contact, and home valuation forms on your site (wired in the next step). A new submission appears here on its own. Tap any lead to see the full submission and mark it contacted.
@@ -560,6 +584,7 @@
   <!-- ===== PIPELINE VIEW ===== -->
   <div id="pipelineView" style="display:none">
     <div class="viewhead"><div><p class="eyebrow">Every lead, by stage</p><h1>Your <em>pipeline</em>.</h1></div></div>
+    <div class="lead-comm" id="pipeComm"></div>
     <div class="pipe" id="pipeBoard"></div>
   </div>
 
@@ -945,6 +970,17 @@ let draft = null;
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
 function money(n){ return n || n===0 ? "$" + Number(n).toLocaleString("en-US") : ""; }
+/* commission field: 100 or less = percent of the home price, more than 100 = dollars */
+function commIsPct(c){ c = Number(c); return c > 0 && c <= 100; }
+function commDollars(l){
+  const c = Number(l.commission)||0; if(!c) return 0;
+  if(commIsPct(c)) return Math.round((Number(l.salePrice)||0) * c / 100);
+  return c;
+}
+function commLabel(l){
+  const d = commDollars(l); if(!d) return "";
+  return money(d) + (commIsPct(l.commission) ? ` (${Number(l.commission)}%)` : "");
+}
 function initial(a){ return (a||"?").trim().charAt(0).toUpperCase(); }
 function kb(n){ return n>=1048576 ? (n/1048576).toFixed(1)+" MB" : Math.round(n/1024)+" KB"; }
 function imgOrPlaceholder(url, addr){
@@ -1536,19 +1572,39 @@ function setView(v){
   if(v==="analytics") renderAnalytics();
   if(v==="blog") renderBlog();
 }
+const LEAD_PREVIEW = 8;
+let leadShowAll = false;
 function setLeadFilter(k){ leadFilter = k; renderLeads(); }
+function toggleLeadShowAll(){ leadShowAll = !leadShowAll; renderLeads(); }
 
+function commBanner(){
+  const closed = LEADS.filter(l => l.stage==="closed");
+  const earned = closed.reduce((s,l) => s + commDollars(l), 0);
+  const pending = LEADS.filter(l => l.stage==="appointment" || l.stage==="listed").reduce((s,l) => s + commDollars(l), 0);
+  const missing = closed.filter(l => !commDollars(l));
+  return `<div class="lc-main"><div class="lc-n">${money(earned)||"$0"}</div><div class="lc-l">Commission closed</div></div>` +
+    `<div class="lc-side"><div class="lc-n2">${money(pending)||"$0"}</div><div class="lc-l">Pending (appointments and listings)</div></div>` +
+    (missing.length ? `<button class="lc-miss" onclick="openLead('${missing[0].id}')">${missing.length===1?'1 closed deal has':missing.length+' closed deals have'} no commission yet. Add it</button>` : "");
+}
 function renderLeadSummary(){
-  const counts = {}; SORDER.forEach(s => counts[s] = 0);
-  LEADS.forEach(l => { if(counts[l.source]!==undefined) counts[l.source]++; });
-  const colors = {open_house:"var(--green)", contact:"var(--ink)", valuation:"var(--gold-deep)", yard_sign:"var(--taupe)"};
-  $("#leadSummary").innerHTML = SORDER.map(s => `<div class="scard"><div class="n">${counts[s]}</div><div class="l"><span class="dot" style="background:${colors[s]}"></span>${SOURCE[s].label}</div></div>`).join("");
+  const now = Date.now(), DAY = 864e5;
+  const isNew = l => l.stage==="new";
+  const week = LEADS.filter(l => now - new Date(l.created) < 7*DAY).length;
+  const month = LEADS.filter(l => now - new Date(l.created) < 30*DAY).length;
+  const nNew = LEADS.filter(isNew).length;
+  $("#leadComm").innerHTML = commBanner();
+  $("#leadSummary").innerHTML =
+    `<span><b>${LEADS.length}</b>Total</span>` +
+    `<span class="${nNew?'hl':''}"><b>${nNew}</b>New</span>` +
+    `<span><b>${week}</b>This week</span>` +
+    `<span><b>${month}</b>Last 30 days</span>`;
 }
 function renderLeadChips(){
-  const items = [["all","All ("+LEADS.length+")"]].concat(
-    SORDER.filter(s => LEADS.some(l => l.source===s)).map(s => [s, SOURCE[s].label]));
-  $("#leadChips").innerHTML = items.map(([k,lab]) =>
-    `<button class="chip ${leadFilter===k?'on':''}" onclick="setLeadFilter('${k}')">${lab}</button>`
+  const counts = {}; LEADS.forEach(l => { counts[l.source] = (counts[l.source]||0) + 1; });
+  const items = [["all","All",LEADS.length]].concat(
+    SORDER.filter(s => counts[s]).map(s => [s, SOURCE[s].label, counts[s]]));
+  $("#leadChips").innerHTML = items.map(([k,lab,n]) =>
+    `<button class="chip ${leadFilter===k?'on':''}" onclick="setLeadFilter('${k}')">${lab}<span class="n">${n}</span></button>`
   ).join("");
 }
 function leadSnippet(l){
@@ -1566,10 +1622,18 @@ function renderLeads(){
   if(leadFilter!=="all") items = items.filter(l => l.source===leadFilter);
   if(q) items = items.filter(l => (l.name+" "+l.email).toLowerCase().includes(q));
   items.sort((a,b) => new Date(b.created) - new Date(a.created));
+  const more = $("#leadMore");
   if(!items.length){
     $("#leadList").innerHTML = `<div class="empty"><h3>No leads here yet</h3><p>Nothing matches this view.</p></div>`;
+    more.innerHTML = "";
     return;
   }
+  const total = items.length;
+  const limited = !leadShowAll && leadFilter==="all" && !q && total > LEAD_PREVIEW;
+  if(limited) items = items.slice(0, LEAD_PREVIEW);
+  more.innerHTML = limited
+    ? `<button class="btn ghost sm" onclick="toggleLeadShowAll()">Show all ${total} leads</button>`
+    : (leadShowAll && leadFilter==="all" && !q && total > LEAD_PREVIEW ? `<button class="btn ghost sm" onclick="toggleLeadShowAll()">Show newest ${LEAD_PREVIEW} only</button>` : "");
   $("#leadList").innerHTML = `<div class="rows">` + items.map(l => `
     <div class="lead-row ${l.stage==='new'?'is-new':''}" onclick="openLead('${l.id}')">
       <div class="lead-main">
@@ -1653,9 +1717,10 @@ function buildLead(){
       <div class="lead-won">
         <div class="k" style="font-family:var(--util);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:${l.stage==='closed'?'var(--green)':'var(--ink-soft)'};margin:18px 0 6px">${l.stage==='closed'?'Closed deal':'Deal value'}</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 14px">
-          <div class="fld"><label>Home price${l.stage==='closed'?'':' (estimate is fine)'}</label><input id="won_price" type="number" min="0" step="1000" value="${l.salePrice??''}"></div>
-          <div class="fld"><label>Your commission</label><input id="won_comm" type="number" min="0" step="100" value="${l.commission??''}"></div>
+          <div class="fld"><label>Home price${l.stage==='closed'?'':' (estimate is fine)'}</label><input id="won_price" type="number" min="0" step="1000" value="${l.salePrice??''}" oninput="wonCalc()"></div>
+          <div class="fld"><label>Your commission ($ amount, or % like 2.5)</label><input id="won_comm" type="number" min="0" step="any" value="${l.commission??''}" oninput="wonCalc()"></div>
         </div>
+        <div class="won-calc" id="wonCalc">${commLabel(l)?'= '+commLabel(l):''}</div>
         <button class="btn gold sm" onclick="saveWonDetails()">Save deal value</button>
       </div>
       <div class="lead-followups">
@@ -1684,9 +1749,9 @@ async function setLeadStage(id, stage){
   const prev = l.stage;
   l.stage = stage;
   const status = (stage==="new") ? "new" : "contacted";
-  renderLeads(); if(currentLead===id) buildLead();
+  renderLeads(); if(currentView==="pipeline") renderPipeline(); if(currentLead===id) buildLead();
   const { error } = await sb.from("leads").update({stage:stage, status:status}).eq("id", id);
-  if(error){ l.stage = prev; renderLeads(); toast("Update failed: "+error.message); return; }
+  if(error){ l.stage = prev; renderLeads(); if(currentView==="pipeline") renderPipeline(); toast("Update failed: "+error.message); return; }
   toast(`<b>${l.name||"Lead"}</b> moved to ${stageLabel(stage)}`);
 }
 function openAddLead(){
@@ -1765,6 +1830,13 @@ async function unblockSender(id){
   toast("Sender unblocked.");
 }
 
+function wonCalc(){
+  const el = $("#wonCalc"); if(!el) return;
+  const p = Number($("#won_price").value)||0, c = Number($("#won_comm").value)||0;
+  if(!c){ el.textContent = ""; return; }
+  if(commIsPct(c)) el.textContent = p ? `= ${money(Math.round(p*c/100))} (${c}% of ${money(p)})` : `${c}% of the home price. Add the price to see dollars.`;
+  else el.textContent = `= ${money(c)}`;
+}
 async function saveWonDetails(){
   if(!currentLead) return;
   const l = LEADS.find(x => x.id===currentLead); if(!l) return;
@@ -1773,7 +1845,10 @@ async function saveWonDetails(){
   const { error } = await sb.from("leads").update({sale_price:p, commission:c}).eq("id", currentLead);
   if(error){ toast("Could not save: "+error.message); return; }
   l.salePrice = p; l.commission = c;
-  toast(`Deal saved${p?": "+money(p):""}${c?" \u00b7 "+money(c)+" commission":""}`);
+  toast(`Deal saved${p?": "+money(p):""}${commDollars(l)?" \u00b7 "+money(commDollars(l))+" commission":""}`);
+  if(currentView==="leads") renderLeads();
+  if(currentView==="pipeline") renderPipeline();
+  if(currentView==="analytics") renderAnalytics();
 }
 async function toggleFollowups(id){
   const l = LEADS.find(x => x.id===id); if(!l) return;
@@ -2002,19 +2077,20 @@ async function loadTemplates(){
 
 function renderPipeline(){
   const board = $("#pipeBoard");
+  $("#pipeComm").innerHTML = commBanner();
   board.innerHTML = STAGES.map(([key, label]) => {
     const cards = LEADS.filter(l => l.stage===key)
       .sort((a,b) => new Date(b.created) - new Date(a.created));
     const stVol = cards.reduce((s,l) => s + (Number(l.salePrice)||0), 0);
-    const stComm = cards.reduce((s,l) => s + (Number(l.commission)||0), 0);
+    const stComm = cards.reduce((s,l) => s + commDollars(l), 0);
     return `<div class="pipe-col">
       <div class="pipe-head">${label}<span class="pipe-n">${cards.length}</span></div>
-      ${stVol?`<div class="pipe-val">${money(stVol)}${stComm?` \u00b7 ${money(stComm)} comm`:''}</div>`:''}
+      ${(stVol||stComm)?`<div class="pipe-val">${[stVol?money(stVol):'', stComm?money(stComm)+' comm':''].filter(Boolean).join(' \u00b7 ')}</div>`:''}
       ${cards.map(l => `
         <div class="pipe-card" onclick="openLead('${l.id}')">
           <div class="pc-name">${esc(l.name||"(no name)")}</div>
           <div class="pc-meta"><span class="badge ${SOURCE[l.source]?SOURCE[l.source].cls:''}">${SOURCE[l.source]?SOURCE[l.source].label:l.source}</span></div>
-          <div class="pc-date">${dateFmt(l.created)}${l.salePrice?` \u00b7 ${money(l.salePrice)}`:''}</div>
+          <div class="pc-date">${dateFmt(l.created)}${l.salePrice?` \u00b7 ${money(l.salePrice)}`:''}${commDollars(l)?` \u00b7 <b class="pc-comm">${money(commDollars(l))} comm</b>`:''}</div>
           <select class="stage-sel pc-move" onclick="event.stopPropagation()" onchange="setLeadStage('${l.id}', this.value)">${STAGES.map(x=>`<option value="${x[0]}" ${l.stage===x[0]?'selected':''}>${x[1]}</option>`).join("")}</select>
         </div>`).join("") || '<div class="pipe-empty">None</div>'}
     </div>`;
@@ -2108,7 +2184,7 @@ function renderAnalytics(){
   const appts = LEADS.filter(l => l.stage==="appointment" || l.stage==="listed").length;
   const closed = LEADS.filter(l => l.stage==="closed");
   const vol = closed.reduce((s,l) => s + (Number(l.salePrice)||0), 0);
-  const comm = closed.reduce((s,l) => s + (Number(l.commission)||0), 0);
+  const comm = closed.reduce((s,l) => s + commDollars(l), 0);
   const bySource = {};
   LEADS.forEach(l => {
     const k = SOURCE[l.source] ? SOURCE[l.source].label : l.source;
@@ -2125,7 +2201,7 @@ function renderAnalytics(){
       <div class="ana-card"><div class="an">${last30}</div><div class="al">Leads, last 30 days${trend===null?'':` <span class="${trend>=0?'up':'down'}">${trend>=0?'+':''}${trend}%</span>`}</div></div>
       <div class="ana-card"><div class="an">${appts}</div><div class="al">Appointments and listings</div></div>
       <div class="ana-card"><div class="an">${money(LEADS.filter(l=>!["closed","lost"].includes(l.stage)).reduce((s,l)=>s+(Number(l.salePrice)||0),0))||"$0"}</div><div class="al">Pipeline value (open deals)</div></div>
-      <div class="ana-card"><div class="an">${money(LEADS.filter(l=>!["closed","lost"].includes(l.stage)).reduce((s,l)=>s+(Number(l.commission)||0),0))||"$0"}</div><div class="al">Projected commission (not yet earned)</div></div>
+      <div class="ana-card"><div class="an">${money(LEADS.filter(l=>!["closed","lost"].includes(l.stage)).reduce((s,l)=>s+commDollars(l),0))||"$0"}</div><div class="al">Projected commission (not yet earned)</div></div>
       <div class="ana-card"><div class="an">${closed.length}</div><div class="al">Deals closed</div></div>
       <div class="ana-card"><div class="an">${money(vol)||"$0"}</div><div class="al">Closed volume</div></div>
       <div class="ana-card gold"><div class="an">${money(comm)||"$0"}</div><div class="al">Commission earned</div></div>
