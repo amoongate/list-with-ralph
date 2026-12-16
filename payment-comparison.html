@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- payment-comparison build: payment-gate-v1 -->
+<!-- payment-comparison build: payment-db-v1 -->
 <meta name="robots" content="noindex, nofollow">
 <style>html{visibility:hidden}</style>
 <title>Payment Comparison | List With Ralph</title>
@@ -265,14 +265,15 @@ tr.ps-delta5 th.rl,tr.ps-delta th.rl{color:var(--ink-3);font-size:8pt}
 <body>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-(async function(){
+window.SB_READY = (async function(){
   function deny(){ location.replace("/admin"); }
   try{
     var SB = window.supabase.createClient("https://emguqhnftdvhbufcddtz.supabase.co","sb_publishable_emkrL8EVhWO0CAH4R0Wiug_BZtPGv9T");
     var r = await SB.auth.getSession();
-    if(r && r.data && r.data.session){ document.documentElement.style.visibility = "visible"; }
+    if(r && r.data && r.data.session){ document.documentElement.style.visibility = "visible"; return SB; }
     else { deny(); }
   }catch(e){ deny(); }
+  return null;
 })();
 </script>
 <div class="wrap">
@@ -1031,6 +1032,8 @@ function idbGet(k,cb){ idb(function(db){ if(!db) return cb(null);
 
 /* ---- status line ---- */
 function idleStatus(){
+  if(DB && fileHandle) return "Saving to your account and " + fileHandle.name;
+  if(DB)            return "Saved comparisons are kept in your account, on every device";
   if(fileHandle)    return "Saving to " + fileHandle.name;
   if(pendingHandle) return "Click Reconnect to resume saving to " + pendingHandle.name;
   return storageOK ? "This browser only, no data file connected" : "Nothing is being saved, connect a data file";
@@ -1105,10 +1108,76 @@ function queueWrite(){
 
 function adoptLibrary(d){
   if(!d || !Array.isArray(d.comparisons)) return false;
-  library = {format:"payment-comparison-library", version:1,
-             updatedAt:d.updatedAt || "", comparisons:d.comparisons};
+  mergeEntries(d.comparisons, true);
   refreshLib();
   return true;
+}
+
+/* add comparisons to the saved list; a newer copy of the same comparison wins, nothing is dropped */
+function mergeEntries(list, pushToDb){
+  var changedActive = false;
+  list.forEach(function(c){
+    if(!c || !Array.isArray(c.homes)) return;
+    if(!c.id) c.id = uid();
+    var ex = entryById(c.id);
+    if(!ex){
+      library.comparisons.push(c);
+      if(pushToDb) dbSave(c, true);
+    } else if((c.savedAt || "") > (ex.savedAt || "")){
+      Object.keys(c).forEach(function(k){ ex[k] = c[k]; });
+      if(ex.id === activeId) changedActive = true;
+      if(pushToDb) dbSave(ex, true);
+    }
+  });
+  return changedActive;
+}
+
+/* ---- your account (Supabase table payment_comparisons, signed-in admin only) ---- */
+var DB = null;
+var dbTimers = {};
+var DB_TABLE = "payment_comparisons";
+function rowToEntry(r){
+  return {id:r.id, name:r.name, preparedFor:r.prepared_for, sync:!!r.sync,
+          homes:Array.isArray(r.homes) ? r.homes : [], savedAt:r.saved_at ? new Date(r.saved_at).toISOString() : ""};
+}
+function entryToRow(e){
+  return {id:e.id, name:e.name || "", prepared_for:e.preparedFor || "", sync:!!e.sync,
+          homes:e.homes || [], saved_at:e.savedAt || new Date().toISOString()};
+}
+function dbSave(e, quiet){
+  if(!DB || !e || !e.id) return;
+  clearTimeout(dbTimers[e.id]);
+  dbTimers[e.id] = setTimeout(function(){
+    DB.from(DB_TABLE).upsert(entryToRow(e)).then(function(r){
+      if(r.error) flash("Could not save to your account, it is still saved in this browser", true);
+      else if(!quiet) flash("Saved to your account");
+    });
+  }, 700);
+}
+function dbDelete(id){
+  if(!DB || !id) return;
+  clearTimeout(dbTimers[id]);
+  DB.from(DB_TABLE).delete().eq("id", id).then(function(r){
+    if(r.error) flash("Could not delete it from your account", true);
+  });
+}
+function dbLoad(){
+  if(!DB) return;
+  DB.from(DB_TABLE).select("*").then(function(r){
+    if(r.error){ flash("Could not read saved comparisons from your account", true); return; }
+    var rows = (r.data || []).map(rowToEntry);
+    var inDb = {};
+    rows.forEach(function(x){ inDb[x.id] = x.savedAt || ""; });
+    var changedActive = mergeEntries(rows, false);
+    /* anything saved only in this browser, or newer here, moves up to your account */
+    library.comparisons.forEach(function(e){
+      if(!(e.id in inDb) || (e.savedAt || "") > inDb[e.id]) dbSave(e, true);
+    });
+    refreshLib();
+    persistLocal();
+    if(changedActive){ var a = entryById(activeId); if(a) applySnapshot(a); }
+    setFileLabel();
+  });
 }
 
 function connectFile(create){
@@ -1182,7 +1251,8 @@ function saveEntry(asNew){
   activeId = entry.id;
   refreshLib();
   persistLocal();
-  if(fileHandle){ writeNow(); }
+  if(DB){ dbSave(entry); if(fileHandle) writeNow(); }
+  else if(fileHandle){ writeNow(); }
   else { flash("Saved in this browser. Connect " + LIB_NAME + " to keep it in the folder.", true); }
 }
 
@@ -1191,6 +1261,7 @@ function deleteEntry(){
   if(!e) return;
   if(!confirm("Delete the saved comparison \"" + e.name + "\"? This cannot be undone.")) return;
   library.comparisons = library.comparisons.filter(function(c){ return c.id !== activeId; });
+  dbDelete(activeId);
   activeId = null;
   refreshLib();
   persistLocal();
@@ -1211,9 +1282,13 @@ function autosave(){
   var e = entryById(activeId);
   if(e){
     var snap = snapshot();
-    e.preparedFor = snap.preparedFor; e.sync = snap.sync; e.homes = snap.homes;
-    e.savedAt = new Date().toISOString();
-    queueWrite();
+    /* only mark it changed when something really changed, so opening it on another device never overwrites newer work */
+    if(JSON.stringify([snap.preparedFor, snap.sync, snap.homes]) !== JSON.stringify([e.preparedFor || "", !!e.sync, e.homes])){
+      e.preparedFor = snap.preparedFor; e.sync = snap.sync; e.homes = snap.homes;
+      e.savedAt = new Date().toISOString();
+      queueWrite();
+      dbSave(e, true);
+    }
   }
   persistLocal();
 }
@@ -1322,6 +1397,7 @@ catch(err){ storageOK = false; }
 if(!loadLocal()) renderGrid();
 refreshLib();
 setFileLabel();
+if(window.SB_READY) window.SB_READY.then(function(sb){ if(sb){ DB = sb; setFileLabel(); dbLoad(); } });
 
 /* resume the data file from last session if the browser still remembers it */
 if(FSA){
@@ -1343,7 +1419,8 @@ if(FSA){
 
 /* Online, this page never reads a comparisons.json from the website folder:
    files in the site are public even though this page is login-gated.
-   Saved comparisons live in this browser, or in a data file you connect. */
+   Saved comparisons live in your account (Supabase table payment_comparisons, signed-in only),
+   with this browser and an optional data file as backups. */
 </script>
 </body>
 </html>
