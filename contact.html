@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- contact build: contact-form-wired-v1 -->
+<!-- contact build: contact-form-wired-v2-prefill -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <meta charset="UTF-8">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -610,6 +610,13 @@
     );
     var f = document.getElementById("contactForm"); if (!f) return;
     function val(n){ var el = f.querySelector('[name="'+n+'"]'); return el && el.value.trim() ? el.value.trim() : null; }
+    // Links can pre-fill the form, e.g. /contact?topic=Selling%20a%20home&message=...
+    try{
+      var qs = new URLSearchParams(location.search);
+      var qt = qs.get("topic"), qm = qs.get("message"), sel = f.querySelector('[name="topic"]'), ta = f.querySelector('[name="message"]');
+      if (qt && sel) Array.prototype.forEach.call(sel.options, function(o){ if (o.text === qt) sel.value = o.value || o.text; });
+      if (qm && ta && !ta.value) ta.value = qm.slice(0, 500);
+    }catch(e){}
     f.addEventListener("submit", async function(e){
       e.preventDefault();
       document.getElementById("contactError").style.display = "none";

@@ -1,4 +1,4 @@
-/* blog-render.js  (build: blog-render-v8-guide-gallery)
+/* blog-render.js  (build: blog-render-v9-callout-box)
    One renderer for the blog, used in two places:
    - in the browser by blog.html and blog-post.html
    - on the server by api/post.js, so search engines get the full article
@@ -9,6 +9,9 @@
      [before-after]   places the before/after photo pairs (sold stories)
      [quote]          places the client quote (sold stories)
      [gallery]        places the photo gallery (neighborhood guides; otherwise it goes at the end of the article)
+     [box Small label]  starts a call-to-action box, [/box] ends it. Inside: ### title, paragraphs,
+                      and a line that is only a link becomes a button (first gold, the rest outlined;
+                      tel: links allowed for buttons)
 */
 (function (root) {
   "use strict";
@@ -34,15 +37,35 @@
   function plain(t) {
     return String(t == null ? "" : t).replace(/\*\*?([^*]+)\*\*?/g, "$1").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
   }
+  // A call-to-action box inside an article. Lines that are only a link become buttons.
+  function calloutBox(label, lines) {
+    var btns = [], rest = [];
+    lines.forEach(function (raw) {
+      var m = raw.trim().match(/^\[([^\]]+)\]\(((?:https?:\/\/|\/|tel:)[^)\s]+)\)$/);
+      if (m) btns.push('<a class="btn ' + (btns.length ? "ghost" : "gold") + '" href="' + esc(m[2]) + '">' + esc(plain(m[1])) + "</a>");
+      else rest.push(raw);
+    });
+    return '<aside class="cbox">' + (label ? '<p class="eyebrow">' + esc(label) + "</p>" : "") +
+      blocks(rest.join("\n")) + (btns.length ? '<div class="cbtns">' + btns.join("") + "</div>" : "") + "</aside>";
+  }
   function blocks(text, slots) {
     slots = slots || {};
     var used = {};
     var lines = String(text || "").replace(/\r/g, "").split("\n");
     var out = [], para = [], list = [];
+    var box = null;
     function flushPara() { if (para.length) { out.push("<p>" + inline(para.join(" ")) + "</p>"); para = []; } }
     function flushList() { if (list.length) { out.push('<ul class="bullets">' + list.map(function (li) { return "<li>" + inline(li) + "</li>"; }).join("") + "</ul>"); list = []; } }
     lines.forEach(function (raw) {
       var l = raw.trim();
+      // call-to-action box: collect its lines, render when it closes
+      if (box) {
+        if (/^\[\/box\]$/i.test(l)) { out.push(calloutBox(box.label, box.lines)); box = null; }
+        else box.lines.push(raw);
+        return;
+      }
+      var bo = l.match(/^\[box(?:\s+([^\]]*))?\]$/i);
+      if (bo) { flushPara(); flushList(); box = { label: (bo[1] || "").trim(), lines: [] }; return; }
       if (!l) { flushPara(); flushList(); return; }
       var slot = l.match(/^\[(before-after|quote|gallery)\]$/i);
       if (slot) {
@@ -58,6 +81,7 @@
       flushList(); para.push(l);
     });
     flushPara(); flushList();
+    if (box) out.push(calloutBox(box.label, box.lines));
     Object.keys(slots).forEach(function (k) { if (slots[k] && !used[k]) out.push(slots[k]); });
     return out.join("\n");
   }
