@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- admin.html build: cms-live-v38-followups-layout -->
+<!-- admin.html build: cms-live-v39-buyer-seller -->
 <meta charset="utf-8">
 <link rel="icon" href="/favicon-admin.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-admin-32.png" sizes="32x32" type="image/png">
@@ -283,6 +283,20 @@
   .lead-comm .lc-miss:hover{border-color:var(--gold);color:var(--gold-bright)}
   .won-calc{font-family:var(--util);font-size:.68rem;letter-spacing:.04em;color:var(--green);margin:-4px 0 10px;min-height:1em}
   .lead-date{font-family:var(--util);font-size:.68rem;letter-spacing:.04em;color:var(--taupe)}
+  /* buyer / seller tag */
+  .ltag{display:inline-block;font-family:var(--util);font-size:.56rem;letter-spacing:.14em;text-transform:uppercase;padding:.4em .7em;border:1.5px solid currentColor;background:transparent;white-space:nowrap;line-height:1.2}
+  .ltag.seller{color:var(--gold-deep)}
+  .ltag.buyer{color:var(--green)}
+  .ltag.both{color:var(--ink)}
+  .ltag.none{color:var(--taupe);border-style:dashed}
+  .type-sel{font-family:var(--util);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;padding:.6em .7em;border:1px solid var(--line);background:var(--cream);color:var(--ink);cursor:pointer}
+  .type-seg{display:flex;flex-wrap:wrap;gap:6px}
+  .type-seg button{font-family:var(--util);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;padding:.6em 1em;border:1px solid var(--line);background:transparent;color:var(--ink-soft);cursor:pointer}
+  .type-seg button:hover{border-color:var(--ink-soft)}
+  .type-seg button.on.seller{background:var(--gold-deep);border-color:var(--gold-deep);color:var(--cream)}
+  .type-seg button.on.buyer{background:var(--green);border-color:var(--green);color:var(--green-fg)}
+  .type-seg button.on.both{background:var(--ink);border-color:var(--ink);color:var(--cream)}
+  .type-seg button.on.none{border-color:var(--ink-soft);color:var(--ink)}
   .lead-stbtn{font-family:var(--util);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);background:transparent;color:var(--ink-soft);padding:.5em .85em}
   .lead-stbtn:hover{border-color:var(--ink-soft)}
   .lead-stbtn.done{background:var(--cream-3);color:var(--ink-soft);cursor:default}
@@ -565,6 +579,7 @@
 
     <div class="toolbar">
       <div class="chips" id="leadChips"></div>
+      <select class="type-sel" id="leadTypeSel" aria-label="Buyer or seller" onchange="setLeadTypeFilter(this.value)"></select>
       <div class="search"><input id="leadSearch" type="search" placeholder="Search name or email" aria-label="Search leads" oninput="renderLeads()"></div>
     </div>
 
@@ -744,6 +759,12 @@
         <option value="phone_call">Phone Call</option>
         <option value="open_house">Open House</option>
         <option value="other">Other</option>
+      </select></div>
+      <div class="fld"><label>Buyer or seller?</label><select id="al_type">
+        <option value="">Not sure yet</option>
+        <option value="seller">Seller</option>
+        <option value="buyer">Buyer</option>
+        <option value="both">Buyer and seller</option>
       </select></div>
       <div class="fld"><label>Name</label><input id="al_name" type="text"></div>
       <div class="fld"><label>Email</label><input id="al_email" type="email"></div>
@@ -939,7 +960,7 @@ function mapLead(r){
   return {id:r.id, source:r.source, status:r.status||"new", created:r.created_at,
     name:r.name||"", email:r.email||"", phone:r.phone||"", details:r.details||{}, notes:r.notes||"", notesUpdated:r.notes_updated_at||null,
     stage:r.stage||"new", followupsPaused:r.followups_paused===true,
-    salePrice:r.sale_price, commission:r.commission};
+    salePrice:r.sale_price, commission:r.commission, leadType:r.lead_type||""};
 }
 function slugify(s){ return (s||"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,""); }
 async function uniqueSlug(base){
@@ -1609,6 +1630,35 @@ function setView(v){
 const LEAD_PREVIEW = 8;
 let leadShowAll = false;
 function setLeadFilter(k){ leadFilter = k; renderLeads(); }
+const LTYPES = [["seller","Seller"],["buyer","Buyer"],["both","Buyer + Seller"]];
+function typeLabel(t){ const f = LTYPES.find(x => x[0]===t); return f ? f[1] : ""; }
+function typeTag(l, showNone){
+  if(l.leadType) return `<span class="ltag ${l.leadType}">${typeLabel(l.leadType)}</span>`;
+  return showNone ? `<span class="ltag none">Buyer or seller?</span>` : "";
+}
+let leadTypeFilter = "all";
+function setLeadTypeFilter(v){ leadTypeFilter = v; renderLeads(); }
+function matchType(l, f){
+  if(f==="all") return true;
+  if(f==="none") return !l.leadType;
+  return l.leadType===f || l.leadType==="both";
+}
+function renderTypeSel(){
+  const el = $("#leadTypeSel"); if(!el) return;
+  const n = f => LEADS.filter(l => matchType(l, f)).length;
+  const opts = [["all","Buyers and sellers"],["seller","Sellers ("+n("seller")+")"],["buyer","Buyers ("+n("buyer")+")"],["none","Not tagged ("+n("none")+")"]];
+  el.innerHTML = opts.map(([k,lab]) => `<option value="${k}" ${leadTypeFilter===k?'selected':''}>${lab}</option>`).join("");
+}
+async function setLeadType(id, t){
+  const l = LEADS.find(x => x.id===id); if(!l) return;
+  const prev = l.leadType;
+  if(prev===t) return;
+  l.leadType = t;
+  renderLeads(); if(currentView==="pipeline") renderPipeline(); if(currentLead===id) buildLead();
+  const { error } = await sb.from("leads").update({lead_type: t || null}).eq("id", id);
+  if(error){ l.leadType = prev; renderLeads(); if(currentView==="pipeline") renderPipeline(); if(currentLead===id) buildLead(); toast("Update failed: "+error.message); return; }
+  toast(`<b>${esc(l.name||"Lead")}</b> marked ${t ? typeLabel(t).toLowerCase() : "not tagged"}`);
+}
 function toggleLeadShowAll(){ leadShowAll = !leadShowAll; renderLeads(); }
 
 function commBanner(){
@@ -1650,10 +1700,11 @@ function leadSnippet(l){
   return "";
 }
 function renderLeads(){
-  renderLeadSummary(); renderLeadChips(); updateLeadCount();
+  renderLeadSummary(); renderLeadChips(); renderTypeSel(); updateLeadCount();
   const q = ($("#leadSearch").value||"").toLowerCase().trim();
   let items = LEADS.slice();
   if(leadFilter!=="all") items = items.filter(l => l.source===leadFilter);
+  if(leadTypeFilter!=="all") items = items.filter(l => matchType(l, leadTypeFilter));
   if(q) items = items.filter(l => (l.name+" "+l.email).toLowerCase().includes(q));
   items.sort((a,b) => new Date(b.created) - new Date(a.created));
   const more = $("#leadMore");
@@ -1663,11 +1714,12 @@ function renderLeads(){
     return;
   }
   const total = items.length;
-  const limited = !leadShowAll && leadFilter==="all" && !q && total > LEAD_PREVIEW;
+  const unfiltered = leadFilter==="all" && leadTypeFilter==="all" && !q;
+  const limited = !leadShowAll && unfiltered && total > LEAD_PREVIEW;
   if(limited) items = items.slice(0, LEAD_PREVIEW);
   more.innerHTML = limited
     ? `<button class="btn ghost sm" onclick="toggleLeadShowAll()">Show all ${total} leads</button>`
-    : (leadShowAll && leadFilter==="all" && !q && total > LEAD_PREVIEW ? `<button class="btn ghost sm" onclick="toggleLeadShowAll()">Show newest ${LEAD_PREVIEW} only</button>` : "");
+    : (leadShowAll && unfiltered && total > LEAD_PREVIEW ? `<button class="btn ghost sm" onclick="toggleLeadShowAll()">Show newest ${LEAD_PREVIEW} only</button>` : "");
   $("#leadList").innerHTML = `<div class="rows">` + items.map(l => `
     <div class="lead-row ${l.stage==='new'?'is-new':''}" onclick="openLead('${l.id}')">
       <div class="lead-main">
@@ -1676,6 +1728,7 @@ function renderLeads(){
         <div class="lead-snip">${esc(leadSnippet(l))}</div>
       </div>
       <div class="lead-side">
+        ${typeTag(l, true)}
         <span class="badge ${(SOURCE[l.source]||SOURCE.other).cls}">${SOURCE[l.source]?SOURCE[l.source].label:l.source}</span>
         <div class="lead-date">${dateFmt(l.created)}</div>
         <select class="stage-sel s-${l.stage}" onclick="event.stopPropagation()" onchange="setLeadStage('${l.id}', this.value)">${STAGES.map(x=>`<option value="${x[0]}" ${l.stage===x[0]?'selected':''}>${x[1]}</option>`).join("")}</select>
@@ -1727,6 +1780,10 @@ function buildLead(){
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap">
         <span class="badge ${(SOURCE[l.source]||SOURCE.other).cls}">${SOURCE[l.source]?SOURCE[l.source].label:l.source}</span>
         <span style="font-family:var(--util);font-size:.72rem;letter-spacing:.04em;color:var(--taupe)">${l.status==='new'?'New':'Contacted'} \u00b7 ${dateFmt(l.created)}</span>
+      </div>
+      <div class="lead-type" style="margin:-4px 0 16px">
+        <div class="k" style="font-family:var(--util);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:7px">Buyer or seller</div>
+        <div class="type-seg">${LTYPES.concat([["","Not set"]]).map(([k,lab]) => `<button type="button" class="${k||'none'} ${(l.leadType||'')===k?'on':''}" onclick="setLeadType('${l.id}','${k}')">${lab}</button>`).join("")}</div>
       </div>
       <div class="lead-actions">
         ${l.phone?`<a class="btn ghost sm" href="tel:${tel}">Call</a>`:''}
@@ -1789,7 +1846,7 @@ async function setLeadStage(id, stage){
   toast(`<b>${l.name||"Lead"}</b> moved to ${stageLabel(stage)}`);
 }
 function openAddLead(){
-  $("#al_source").value = "referral";
+  $("#al_source").value = "referral"; $("#al_type").value = "";
   $("#al_name").value = ""; $("#al_email").value = ""; $("#al_phone").value = ""; $("#al_notes").value = "";
   $("#addDrawer").classList.add("open"); $("#scrim").classList.add("show");
   $("#al_name").focus();
@@ -1807,6 +1864,7 @@ async function saveNewLead(){
   if(!name){ toast("The lead needs at least a name."); return; }
   const payload = {
     source: $("#al_source").value,
+    lead_type: $("#al_type").value || null,
     name: name,
     email: email || null,
     phone: phone || null,
@@ -2123,7 +2181,7 @@ function renderPipeline(){
       ${cards.map(l => `
         <div class="pipe-card" onclick="openLead('${l.id}')">
           <div class="pc-name">${esc(l.name||"(no name)")}</div>
-          <div class="pc-meta"><span class="badge ${SOURCE[l.source]?SOURCE[l.source].cls:''}">${SOURCE[l.source]?SOURCE[l.source].label:l.source}</span></div>
+          <div class="pc-meta">${typeTag(l, false)}<span class="badge ${SOURCE[l.source]?SOURCE[l.source].cls:''}">${SOURCE[l.source]?SOURCE[l.source].label:l.source}</span></div>
           <div class="pc-date">${dateFmt(l.created)}${l.salePrice?` \u00b7 ${money(l.salePrice)}`:''}${commDollars(l)?` \u00b7 <b class="pc-comm">${money(commDollars(l))} comm</b>`:''}</div>
           <select class="stage-sel pc-move" onclick="event.stopPropagation()" onchange="setLeadStage('${l.id}', this.value)">${STAGES.map(x=>`<option value="${x[0]}" ${l.stage===x[0]?'selected':''}>${x[1]}</option>`).join("")}</select>
         </div>`).join("") || '<div class="pipe-empty">None</div>'}

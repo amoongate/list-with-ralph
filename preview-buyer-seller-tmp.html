@@ -1,0 +1,2990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- admin.html build: cms-live-v39-buyer-seller -->
+<meta charset="utf-8">
+<link rel="icon" href="/favicon-admin.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-admin-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon-admin.png">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listings CMS · List With Ralph</title>
+<meta name="robots" content="noindex"><script>(function(){
+  const now = Date.now(), D = 864e5;
+  const mk = (i, name, source, stage, type, extra) => Object.assign({id:"id"+i, source, status: stage==="new"?"new":"contacted", name, email:name.toLowerCase().replace(/ /g,".")+"@example.com", phone:"(555) 010-00"+String(i).padStart(2,"0"), details:{}, notes:"", notes_updated_at:null, created_at:new Date(now - i*3*D).toISOString(), stage, followups_paused:false, sale_price:null, commission:null, lead_type:type}, extra||{});
+  const T = {
+    leads: [
+      mk(0,"Avery Stone","referral","new","buyer"),
+      mk(1,"Jordan Lee","open_house","contacted","seller",{details:{looking:"Sell a home"}}),
+      mk(2,"Sam Park","contact","listed","seller",{details:{topic:"Selling a home"}, sale_price:795000, commission:3}),
+      mk(3,"Riley Cruz","valuation","appointment","both",{details:{address:"123 Sample St"}}),
+      mk(4,"Casey Kim","open_house","contacted",null),
+      mk(5,"Morgan Diaz","other","closed","seller",{sale_price:740000}),
+    ],
+    listings:[], reviews:[], email_templates:[], site_settings:[], blocked_contacts:[], posts:[]
+  };
+  function Q(table){ this.t=table; this.op="select"; this.filters=[]; this.payload=null; }
+  ["select","order","limit","in","neq","gte","lte","match","range"].forEach(m => Q.prototype[m]=function(){ return this; });
+  Q.prototype.eq=function(k,v){ this.filters.push([k,v]); return this; };
+  Q.prototype.update=function(p){ this.op="update"; this.payload=p; return this; };
+  Q.prototype.insert=function(p){ this.op="insert"; this.payload=p; return this; };
+  Q.prototype.delete=function(){ this.op="delete"; return this; };
+  Q.prototype.maybeSingle=function(){ this.single=true; return this; };
+  Q.prototype.single=function(){ this.single=true; return this; };
+  Q.prototype.then=function(res, rej){
+    const rows = T[this.t] || (T[this.t]=[]);
+    let out;
+    if(this.op==="update"){ rows.filter(r => this.filters.every(([k,v]) => r[k]===v)).forEach(r => Object.assign(r, this.payload)); window.__updates=(window.__updates||[]).concat([[this.t,this.filters,this.payload]]); out={data:null,error:null}; }
+    else if(this.op==="insert"){ const arr=[].concat(this.payload).map((p,i)=>Object.assign({id:"new"+Date.now()+i, created_at:new Date().toISOString(), stage:"new", status:"new", details:{}, followups_paused:false}, p)); rows.push(...arr); window.__inserts=(window.__inserts||[]).concat(arr); out={data:arr,error:null}; }
+    else if(this.op==="delete"){ out={data:null,error:null}; }
+    else { let d = rows.filter(r => this.filters.every(([k,v]) => r[k]===v)); out={data: this.single ? (d[0]||null) : d.map(r=>Object.assign({},r)), error:null}; }
+    return Promise.resolve(out).then(res, rej);
+  };
+  const storage = { from(){ return { upload: async()=>({data:{},error:null}), getPublicUrl:()=>({data:{publicUrl:""}}) }; } };
+  window.supabase = { createClient(){ return {
+    from:(t)=>new Q(t), rpc: async()=>({data:[],error:null}), storage,
+    auth:{ getSession: async()=>({data:{session:null}}), onAuthStateChange(){ return {data:{subscription:{unsubscribe(){}}}}; }, signInWithPassword: async()=>({error:null}), signOut: async()=>({}) },
+    functions:{ invoke: async()=>({data:null,error:null}) }
+  }; } };
+})();
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css" integrity="sha384-6LFfkTKLRlzFtgx8xsWyBdKGpcMMQTkv+dB7rAbugeJAu1Ym2q1Aji1cjHBG12Xh" crossorigin="anonymous">
+<script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js" integrity="sha384-jrOgQzBlDeUNdmQn3rUt/PZD+pdcRBdWd/HWRqRo+n2OR2QtGyjSaJC0GiCeH+ir" crossorigin="anonymous"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1A1A1A; --ink-2:#23211E; --ink-soft:#3A3631;
+    --cream:#F5F1EA; --cream-2:#EFE8DB; --cream-3:#E7DECC;
+    --gold:#C9A961; --gold-bright:#D8BC7C; --gold-deep:#9A7A33;
+    --taupe:#B3A693; --line:rgba(26,26,26,.14);
+    --green:#2f5d3a; --green-fg:#eaf3ec;
+    --disp:"Playfair Display",Georgia,serif;
+    --body:"EB Garamond",Georgia,serif;
+    --util:"Jost","Helvetica Neue",Arial,sans-serif;
+    --wordmark:"Bebas Neue","Jost",sans-serif;
+    --paper-shadow:0 30px 70px -40px rgba(26,26,26,.45);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--body);font-size:16px;-webkit-font-smoothing:antialiased}
+  button{font-family:var(--util);cursor:pointer}
+  :focus-visible{outline:2px solid var(--gold-deep);outline-offset:2px}
+  input,select,textarea{font-family:var(--body);font-size:1rem}
+
+  /* ===== login gate ===== */
+  .gate{position:fixed;inset:0;z-index:100;background:var(--ink);color:var(--cream);display:flex;align-items:center;justify-content:center;flex-direction:column;padding:24px;transition:opacity .35s}
+  .gate.hidden{opacity:0;pointer-events:none}
+  .gate .name{font-family:var(--wordmark);font-size:2.4rem;letter-spacing:.04em;line-height:1}
+  .gate .sub{font-family:var(--util);font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-top:9px}
+  .pwbox{margin-top:34px;width:min(340px,100%);text-align:center}
+  .pwbox label{display:block;font-family:var(--util);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--taupe);margin-bottom:10px}
+  .pwbox input{width:100%;padding:.9em 1em;border:1px solid rgba(245,241,234,.3);background:rgba(245,241,234,.06);color:var(--cream);text-align:center;letter-spacing:.1em}
+  .pwbox input:focus{outline:none;border-color:var(--gold)}
+  .pwbox .btn{margin-top:14px;width:100%}
+  .pwbox.shake{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+  .pwerr{color:#e6a39b;font-family:var(--util);font-size:.74rem;margin-top:12px;min-height:1.1em}
+  .gatehint{margin-top:28px;font-family:var(--util);font-size:.68rem;color:var(--taupe);max-width:340px;text-align:center;line-height:1.7}
+  .gatehint b{color:var(--gold-bright)}
+
+  /* ===== top bar ===== */
+  .topbar{background:var(--ink);color:var(--cream);padding:16px clamp(16px,4vw,40px);display:flex;align-items:center;justify-content:space-between;gap:16px;position:sticky;top:0;z-index:30;border-bottom:1px solid rgba(245,241,234,.12)}
+  .brand{display:flex;flex-direction:column;line-height:1}
+  .brand .name{font-family:var(--wordmark);font-size:1.5rem;letter-spacing:.04em}
+  .brand .sub{font-family:var(--util);font-size:.52rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-top:5px}
+  .topbar .right{display:flex;align-items:center;gap:14px}
+  .topbar .ctx{font-family:var(--util);font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;color:var(--taupe)}
+  .btn{font-family:var(--util);font-weight:500;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--ink);background:var(--ink);color:var(--cream);padding:.85em 1.5em;transition:background .25s,color .25s}
+  .btn:hover{background:transparent;color:var(--ink)}
+  .btn.gold{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+  .btn.gold:hover{background:transparent;color:var(--gold-deep);border-color:var(--gold-deep)}
+  .btn.gold.on-dark:hover{color:var(--gold);border-color:var(--gold)}
+  .btn.ghost{background:transparent;color:var(--ink)}
+  .btn.ghost:hover{background:var(--ink);color:var(--cream)}
+  .btn.ghost.on-dark{color:var(--cream);border-color:rgba(245,241,234,.5)}
+  .btn.ghost.on-dark:hover{background:var(--cream);color:var(--ink)}
+  .btn.sm{padding:.6em 1em;font-size:.66rem}
+  .btn.danger{border-color:#9a3b33;color:#9a3b33;background:transparent}
+  .btn.danger:hover{background:#9a3b33;color:var(--cream)}
+
+  /* ===== shell ===== */
+  .wrap{max-width:1180px;margin:0 auto;padding:clamp(22px,4vw,40px) clamp(16px,4vw,40px) 80px}
+  .pagehead{margin-bottom:22px}
+  .eyebrow{font-family:var(--util);font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-deep)}
+  .pagehead h1{font-family:var(--disp);font-weight:700;font-size:clamp(1.9rem,4vw,2.7rem);margin:.18em 0 0;line-height:1.02}
+  .pagehead h1 em{font-style:italic;font-weight:500;color:var(--gold-deep)}
+
+  /* ===== summary strip ===== */
+  .summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 24px}
+  .scard{background:var(--cream-2);border:1px solid var(--line);padding:16px 18px}
+  .scard .n{font-family:var(--disp);font-weight:700;font-size:1.9rem;line-height:1}
+  .scard .l{font-family:var(--util);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-top:8px}
+  .scard .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+
+  /* ===== toolbar ===== */
+  .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:18px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{font-family:var(--util);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;padding:.55em 1em;border:1px solid var(--line);background:transparent;color:var(--ink-soft);transition:all .2s}
+  .chip:hover{border-color:var(--ink-soft)}
+  .chip.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+  .search{flex:1;min-width:180px;margin-left:auto}
+  .search input{width:100%;padding:.8em 1em;border:1px solid var(--line);background:var(--cream);color:var(--ink)}
+
+  /* ===== list rows ===== */
+  .rows{display:flex;flex-direction:column;border:1px solid var(--line);background:var(--cream)}
+  .row{display:grid;grid-template-columns:84px 1fr auto;gap:18px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);transition:background .2s}
+  .row:last-child{border-bottom:0}
+  .row:hover{background:var(--cream-2)}
+  .thumb{width:84px;height:62px;background:var(--cream-3);overflow:hidden;position:relative;flex:none}
+  .thumb img{width:100%;height:100%;object-fit:cover}
+  .thumb .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:700;color:var(--taupe);font-size:1.4rem}
+  .rmeta .addr{font-family:var(--disp);font-weight:600;font-size:1.2rem;line-height:1.05}
+  .rmeta .city{color:var(--ink-soft);font-size:.95rem}
+  .rmeta .specs{font-family:var(--util);font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft);margin-top:5px}
+  .rmeta .price{font-family:var(--disp);font-weight:600;font-size:1.15rem;margin-top:3px}
+  .rmeta .price .tag{font-family:var(--util);font-size:.56rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-deep);margin-left:.5em}
+  .ractions{display:flex;align-items:center;gap:10px;flex:none}
+  .statussel{font-family:var(--util);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;padding:.6em .7em;border:1px solid var(--line);background:var(--cream)}
+  .row.is-hidden{opacity:.55}
+  .row.is-hidden .thumb{filter:grayscale(.45)}
+  .hidden-tag{display:inline-block;margin-left:.6em;font-family:var(--util);font-size:.55rem;letter-spacing:.14em;text-transform:uppercase;background:var(--cream-3);color:var(--ink-soft);padding:.3em .6em;vertical-align:middle}
+
+  /* ===== badge (matches live site) ===== */
+  .badge{display:inline-block;font-family:var(--util);font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;padding:.5em .85em;background:var(--ink);color:var(--cream);white-space:nowrap}
+  .badge.active{background:var(--green);color:var(--green-fg)}
+  .badge.soon{background:var(--taupe);color:var(--ink)}
+  .badge.pending{background:var(--ink);color:var(--gold-bright)}
+  .badge.sold{background:var(--gold-deep);color:var(--cream)}
+
+  .empty{padding:60px 20px;text-align:center;border:1px dashed var(--line);background:var(--cream)}
+  .empty h3{font-family:var(--disp);font-weight:600;font-size:1.4rem;margin:0 0 .4em}
+  .empty p{color:var(--ink-soft);margin:0 0 1.2em}
+
+  /* ===== editor overlay ===== */
+  .scrim{position:fixed;inset:0;background:rgba(26,26,26,.5);z-index:40;opacity:0;pointer-events:none;transition:opacity .3s}
+  .scrim.open{opacity:1;pointer-events:auto}
+  .editor{position:fixed;top:0;right:0;height:100%;width:min(560px,100%);background:var(--cream);z-index:50;transform:translateX(100%);transition:transform .35s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column;box-shadow:var(--paper-shadow)}
+  .editor.open{transform:translateX(0)}
+  .ed-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;background:var(--ink);color:var(--cream);flex:none}
+  .ed-head h2{font-family:var(--disp);font-weight:600;font-size:1.3rem;margin:0}
+  .ed-head .x{background:none;border:0;color:var(--cream);font-size:1.6rem;line-height:1;padding:4px 8px}
+  .ed-body{overflow-y:auto;padding:22px;flex:1}
+
+  /* preview card inside editor */
+  .pv-wrap{margin-bottom:26px}
+  .pv-label{font-family:var(--util);font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-deep);margin-bottom:9px}
+  .pvcard{border:1px solid var(--line);background:var(--cream)}
+  .pvcard .img{position:relative;aspect-ratio:3/2;background:var(--cream-3);overflow:hidden}
+  .pvcard .img img{width:100%;height:100%;object-fit:cover}
+  .pvcard .img .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:700;color:var(--taupe);font-size:2rem}
+  .pvcard .badge{position:absolute;top:13px;left:13px}
+  .pvcard .pbody{padding:18px;display:flex;flex-direction:column;gap:5px}
+  .pvcard .pprice{font-family:var(--disp);font-size:1.5rem;font-weight:600;line-height:1}
+  .pvcard .pprice .tag{font-family:var(--util);font-size:.56rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-deep);margin-left:.5em;vertical-align:middle}
+  .pvcard .paddr{font-family:var(--disp);font-size:1.18rem}
+  .pvcard .pcity{color:var(--ink-soft);font-size:.96rem}
+  .pvcard .pstats{margin-top:8px;padding-top:11px;border-top:1px solid var(--line);font-family:var(--util);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+
+  /* fieldsets */
+  .grp{border:0;padding:0;margin:0 0 22px}
+  .grp > legend{font-family:var(--util);font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-deep);padding:0;margin-bottom:12px;width:100%;border-bottom:1px solid var(--line);padding-bottom:8px}
+  .fld{margin-bottom:13px}
+  .fld label{display:block;font-family:var(--util);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:5px}
+  .fld input,.fld select,.fld textarea{width:100%;padding:.72em .8em;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  .fld textarea{min-height:74px;resize:vertical;line-height:1.5}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  .three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}
+
+  /* status segmented */
+  .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .seg button{font-family:var(--util);font-size:.62rem;letter-spacing:.06em;text-transform:uppercase;padding:.85em .4em;border:1px solid var(--line);background:var(--cream);color:var(--ink-soft);line-height:1.2}
+  .seg button.on{border-color:var(--ink)}
+  .seg button.on[data-s="active"]{background:var(--green);color:var(--green-fg);border-color:var(--green)}
+  .seg button.on[data-s="soon"]{background:var(--taupe);color:var(--ink);border-color:var(--taupe)}
+  .seg button.on[data-s="pending"]{background:var(--ink);color:var(--gold-bright);border-color:var(--ink)}
+  .seg button.on[data-s="sold"]{background:var(--gold-deep);color:var(--cream);border-color:var(--gold-deep)}
+
+  /* repeatable rows */
+  .rep-item{display:flex;gap:8px;margin-bottom:8px;align-items:flex-start}
+  .rep-item input,.rep-item textarea{flex:1}
+  .rep-item .del{flex:none;background:none;border:1px solid var(--line);color:var(--ink-soft);width:38px;height:38px;font-size:1.1rem;line-height:1}
+  .rep-item .del:hover{border-color:#9a3b33;color:#9a3b33}
+  .descblk{border:1px solid var(--line);padding:11px;margin-bottom:10px;background:#fff;position:relative}
+  .descblk .del{position:absolute;top:8px;right:8px;background:none;border:0;color:var(--taupe);font-size:1.2rem;line-height:1;padding:2px 6px}
+  .addmore{font-family:var(--util);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;background:none;border:1px dashed var(--line);color:var(--gold-deep);padding:.7em 1.2em;width:100%}
+  .addmore:hover{border-color:var(--gold-deep)}
+
+  /* gallery uploader */
+  .dropzone{border:1px dashed var(--line);background:var(--cream);padding:22px;text-align:center;transition:border-color .2s,background .2s}
+  .dropzone.over{border-color:var(--gold-deep);background:var(--cream-2)}
+  .dropzone p{margin:.2em 0;font-family:var(--util);font-size:.82rem;color:var(--ink-soft)}
+  .dropzone .hint{font-size:.7rem;color:var(--taupe)}
+  .linkbtn{background:none;border:0;color:var(--gold-deep);font-family:var(--util);font-size:.82rem;text-decoration:underline;padding:0}
+  .gstats{font-family:var(--util);font-size:.72rem;letter-spacing:.03em;color:var(--ink-soft);margin:11px 0 9px;min-height:1em}
+  .gstats b{color:var(--gold-deep)}
+  .ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+  .gitem{position:relative;aspect-ratio:3/2;background:var(--cream-3);overflow:hidden;border:1px solid var(--line);cursor:grab}
+  .gitem.hero{border:2px solid var(--gold-deep)}
+  .gitem img{width:100%;height:100%;object-fit:cover;display:block}
+  .gitem .herostar{position:absolute;top:5px;left:5px;font-family:var(--util);font-size:.5rem;letter-spacing:.1em;text-transform:uppercase;background:var(--gold-deep);color:var(--cream);padding:.3em .5em}
+  .gitem .gctrls{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;background:rgba(26,26,26,.78);opacity:0;transition:opacity .2s}
+  .gitem:hover .gctrls{opacity:1}
+  .gitem .gctrls button{flex:1;background:none;border:0;color:var(--cream);padding:5px 0;font-size:.95rem;line-height:1}
+  .gitem .gctrls button:hover{background:rgba(245,241,234,.16)}
+  .fp-hint{font-family:var(--util);font-size:.72rem;color:var(--taupe);margin:0 0 13px;line-height:1.6}
+  .fp-item{display:flex;align-items:center;gap:11px;border:1px solid var(--line);background:#fff;padding:9px;margin-bottom:9px}
+  .fp-item img{width:84px;height:60px;object-fit:cover;border:1px solid var(--line);flex:none}
+  .fp-meta{flex:1;min-width:0}
+  .fp-label{width:100%;padding:.5em .7em;border:1px solid var(--line);background:var(--cream)}
+  .fp-size{font-family:var(--util);font-size:.64rem;letter-spacing:.03em;color:var(--ink-soft);margin-top:5px}
+  .fp-ctrls{display:flex;flex-direction:column;gap:4px;flex:none}
+  .fp-ctrls button{background:none;border:1px solid var(--line);color:var(--ink-soft);width:30px;height:26px;font-size:.85rem;line-height:1}
+  .fp-ctrls button:hover{border-color:var(--ink-soft)}
+  .fp-ctrls .rm:hover{border-color:#9a3b33;color:#9a3b33}
+  .tour-item{display:flex;align-items:flex-start;gap:11px;border:1px solid var(--line);background:#fff;padding:9px;margin-bottom:9px}
+  .tour-fields{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+  .tour-fields input{width:100%;padding:.55em .7em;border:1px solid var(--line);background:var(--cream)}
+  .tour-fields .tour-url{font-family:var(--util);font-size:.8rem}
+  .tour-ctrls{display:flex;flex-direction:column;gap:4px;flex:none}
+  .tour-ctrls button{background:none;border:1px solid var(--line);color:var(--ink-soft);width:30px;height:26px;font-size:.85rem;line-height:1}
+  .tour-ctrls button:hover{border-color:var(--ink-soft)}
+  .tour-ctrls .rm:hover{border-color:#9a3b33;color:#9a3b33}
+
+  .ed-foot{flex:none;padding:14px 22px;background:var(--cream-2);border-top:1px solid var(--line);display:flex;gap:10px;align-items:center}
+  .ed-foot .spacer{flex:1}
+
+  /* toast */
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--cream);font-family:var(--util);font-size:.8rem;letter-spacing:.04em;padding:.95em 1.6em;z-index:80;opacity:0;pointer-events:none;transition:all .3s}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast .b{color:var(--gold-bright)}
+
+  .note{font-family:var(--util);font-size:.72rem;letter-spacing:.03em;color:var(--ink-soft);background:var(--cream-2);border-left:3px solid var(--gold);padding:12px 15px;margin-top:26px;line-height:1.7}
+  .note b{color:var(--ink)}
+
+  /* ===== view nav + leads ===== */
+  .viewnav{display:flex;gap:4px;background:rgba(245,241,234,.07);padding:4px;border:1px solid rgba(245,241,234,.14)}
+  .vnav{background:none;border:0;color:var(--cream);font-family:var(--util);font-size:.72rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:.65em 1.1em;display:flex;align-items:center;gap:.55em}
+  .vnav.on{background:var(--cream);color:var(--ink)}
+  .vnav .cnt{font-family:var(--util);font-size:.62rem;background:var(--gold);color:var(--ink);border-radius:10px;padding:.15em .55em;min-width:1.7em;text-align:center;line-height:1.4}
+  .vnav.on .cnt{background:var(--gold-deep);color:var(--cream)}
+  .viewhead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
+  .viewhead h1{font-family:var(--disp);font-weight:700;font-size:clamp(1.9rem,4vw,2.7rem);margin:.18em 0 0;line-height:1.02}
+  .viewhead h1 em{font-style:italic;font-weight:500;color:var(--gold-deep)}
+
+  .badge.oh{background:var(--green);color:var(--green-fg)}
+  .badge.ct{background:var(--ink);color:var(--cream)}
+  .badge.vl{background:var(--gold-deep);color:var(--cream)}
+  .badge.ys{background:var(--taupe);color:var(--ink)}
+  .badge.rc{background:#6b4f2a;color:var(--cream)}
+  .badge.rf{background:var(--green);color:var(--cream)}
+  .badge.ig{background:#8a4b6b;color:var(--cream)}
+  .badge.fb{background:#3b5171;color:var(--cream)}
+  .badge.zl{background:#2d5f8a;color:var(--cream)}
+  .badge.pc{background:var(--gold-deep);color:var(--cream)}
+  .badge.ot{background:var(--taupe);color:var(--ink)}
+  .reorder{display:flex;gap:4px;margin-right:4px}
+  .reorder button{font-family:var(--util);font-size:.85rem;line-height:1;padding:.4em .62em;border:1px solid var(--line);background:var(--cream);color:var(--ink);cursor:pointer;transition:background .15s,border-color .15s}
+  .reorder button:hover:not(:disabled){background:var(--cream-3);border-color:var(--gold)}
+  .reorder button:disabled{opacity:.28;cursor:default}
+  .btn.star{font-size:.98rem;line-height:1;padding:.36em .56em;color:var(--ink-soft)}
+  .btn.star.on{color:var(--gold-deep);border-color:var(--gold);background:var(--cream-3)}
+  .feat-tag{display:inline-block;margin-left:.6em;font-family:var(--util);font-size:.55rem;letter-spacing:.14em;text-transform:uppercase;background:var(--gold);color:var(--ink);padding:.3em .6em;vertical-align:middle}
+  .views{color:var(--gold-deep)}
+  .rp-tag{display:inline-block;margin-left:.6em;font-family:var(--util);font-size:.55rem;letter-spacing:.14em;text-transform:uppercase;background:var(--green);color:#fff;padding:.3em .6em;vertical-align:middle}
+
+  .lead-row{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .2s}
+  .lead-row:last-child{border-bottom:0}
+  .lead-row:hover{background:var(--cream-2)}
+  .lead-row.is-new{box-shadow:inset 3px 0 0 var(--gold)}
+  .lead-name{font-family:var(--disp);font-weight:600;font-size:1.04rem;display:flex;align-items:center;gap:.5em;line-height:1.1}
+  .newdot{width:8px;height:8px;border-radius:50%;background:var(--gold-deep);display:inline-block;flex:none}
+  .lead-contact{color:var(--ink-soft);font-size:.9rem;margin-top:2px;overflow-wrap:anywhere}
+  .lead-snip{font-family:var(--util);font-size:.64rem;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);margin-top:3px}
+  .lead-snip:empty{display:none}
+  .lead-side{display:flex;flex-direction:row;align-items:center;gap:10px;flex:none}
+  .lead-side .badge{font-size:.56rem;padding:.45em .75em}
+  .lead-date{min-width:8.2em;text-align:right}
+  /* compact leads homepage */
+  .leads-head{margin-bottom:14px}
+  .leads-head h1{font-size:clamp(1.6rem,3vw,2.1rem)}
+  .lead-stats{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 22px;margin:0 0 14px;font-family:var(--util);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+  .lead-stats b{font-family:var(--disp);font-weight:700;font-size:1.3rem;letter-spacing:0;color:var(--ink);margin-right:.3em;text-transform:none}
+  .lead-stats .hl b{color:var(--gold-deep)}
+  .chip .n{opacity:.7;margin-left:.45em}
+  .lead-more{display:flex;justify-content:center;margin-top:12px}
+  .lead-comm{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 34px;background:var(--ink);color:var(--cream);padding:16px 20px;margin:0 0 14px}
+  .lead-comm .lc-n{font-family:var(--disp);font-weight:700;font-size:clamp(1.8rem,4vw,2.4rem);line-height:1;color:var(--gold-bright)}
+  .lead-comm .lc-n2{font-family:var(--disp);font-weight:600;font-size:1.35rem;line-height:1}
+  .lead-comm .lc-l{font-family:var(--util);font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--taupe);margin-top:6px}
+  .lead-comm .lc-miss{margin-left:auto;background:none;border:1px solid rgba(245,241,234,.35);color:var(--cream);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;padding:.6em .9em}
+  .lead-comm .lc-miss:hover{border-color:var(--gold);color:var(--gold-bright)}
+  .won-calc{font-family:var(--util);font-size:.68rem;letter-spacing:.04em;color:var(--green);margin:-4px 0 10px;min-height:1em}
+  .lead-date{font-family:var(--util);font-size:.68rem;letter-spacing:.04em;color:var(--taupe)}
+  /* buyer / seller tag */
+  .ltag{display:inline-block;font-family:var(--util);font-size:.56rem;letter-spacing:.14em;text-transform:uppercase;padding:.4em .7em;border:1.5px solid currentColor;background:transparent;white-space:nowrap;line-height:1.2}
+  .ltag.seller{color:var(--gold-deep)}
+  .ltag.buyer{color:var(--green)}
+  .ltag.both{color:var(--ink)}
+  .ltag.none{color:var(--taupe);border-style:dashed}
+  .type-sel{font-family:var(--util);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;padding:.6em .7em;border:1px solid var(--line);background:var(--cream);color:var(--ink);cursor:pointer}
+  .type-seg{display:flex;flex-wrap:wrap;gap:6px}
+  .type-seg button{font-family:var(--util);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;padding:.6em 1em;border:1px solid var(--line);background:transparent;color:var(--ink-soft);cursor:pointer}
+  .type-seg button:hover{border-color:var(--ink-soft)}
+  .type-seg button.on.seller{background:var(--gold-deep);border-color:var(--gold-deep);color:var(--cream)}
+  .type-seg button.on.buyer{background:var(--green);border-color:var(--green);color:var(--green-fg)}
+  .type-seg button.on.both{background:var(--ink);border-color:var(--ink);color:var(--cream)}
+  .type-seg button.on.none{border-color:var(--ink-soft);color:var(--ink)}
+  .lead-stbtn{font-family:var(--util);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);background:transparent;color:var(--ink-soft);padding:.5em .85em}
+  .lead-stbtn:hover{border-color:var(--ink-soft)}
+  .lead-stbtn.done{background:var(--cream-3);color:var(--ink-soft);cursor:default}
+  .lead-field{padding:11px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:128px 1fr;gap:14px;align-items:baseline}
+  .lead-field .k{font-family:var(--util);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+  .lead-field .v{font-size:1.02rem;color:var(--ink);word-break:break-word;line-height:1.5}
+  .lead-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+  .lead-actions a{text-decoration:none}
+  .btn.danger{background:transparent;border:1px solid #b9442f;color:#b9442f}
+  .btn.danger.armed{background:#b9442f;border-color:#b9442f;color:#fff}
+  .stage-sel{font-family:var(--util);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;padding:.45em .6em;border:1px solid var(--line);background:var(--cream);color:var(--ink);cursor:pointer;max-width:150px}
+  .stage-sel.s-closed{border-color:var(--green);color:var(--green)}
+  .stage-sel.s-lost{color:var(--taupe)}
+  .stage-sel.s-appointment,.stage-sel.s-listed{border-color:var(--gold)}
+  .vnav.sec{opacity:.55;font-size:.66rem}
+  .vnav.sec.on{opacity:1}
+  .vnav-div{display:inline-block;width:1px;height:18px;background:var(--line);margin:0 10px;vertical-align:middle}
+  .pipe{display:flex;gap:14px;overflow-x:auto;padding-bottom:14px;-webkit-overflow-scrolling:touch}
+  .pipe-col{flex:0 0 250px;background:var(--cream-2);border:1px solid var(--line);padding:12px}
+  .pipe-head{font-family:var(--disp);font-weight:700;font-size:1.05rem;color:var(--ink);display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .pipe-n{font-family:var(--util);background:var(--cream-3);padding:.25em .7em;font-size:.72rem}
+  .pipe-val{font-family:var(--disp);font-weight:600;font-size:.98rem;color:var(--gold-deep);margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .pipe-card{background:#fff;border:1px solid var(--line);padding:12px;margin-bottom:10px;cursor:pointer}
+  .pipe-card:hover{border-color:var(--gold)}
+  .pc-name{font-family:var(--disp);font-weight:600;font-size:1rem;margin-bottom:5px}
+  .pc-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+  .pc-comm{color:var(--green);font-weight:600}
+  .pc-date{font-family:var(--util);font-size:.6rem;letter-spacing:.08em;color:var(--taupe);margin-bottom:8px}
+  .pc-move{width:100%;font-size:.6rem}
+  .pipe-empty{font-family:var(--util);font-size:.66rem;color:var(--taupe);padding:8px 0}
+  .tpl-group{margin-bottom:26px}
+  /* follow ups: one collapsible card per form, full width */
+  .fu-label{font-family:var(--util);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);font-weight:600;margin:0 0 10px;display:flex;gap:12px;flex-wrap:wrap;align-items:baseline}
+  .fu-label span{font-weight:400;letter-spacing:.06em;text-transform:none;font-size:.8rem;color:var(--ink-soft)}
+  .fu-seq{border:1px solid var(--line);background:var(--cream);margin-bottom:12px}
+  .fu-seq > summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto auto 18px;gap:18px;align-items:center;padding:16px 20px}
+  .fu-seq > summary::-webkit-details-marker{display:none}
+  .fu-seq > summary:hover{background:var(--cream-2)}
+  .fu-seq .fs-name{font-family:var(--disp);font-weight:600;font-size:1.2rem;line-height:1.1}
+  .fu-seq .fs-count,.fu-seq .fs-days{font-family:var(--util);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);white-space:nowrap}
+  .fu-seq .fs-count b{color:var(--ink);font-weight:600}
+  .fu-seq .fs-off{margin-left:.6em;color:var(--gold-deep)}
+  .fu-seq .fs-chev{width:9px;height:9px;border-right:1.5px solid var(--ink-soft);border-bottom:1.5px solid var(--ink-soft);transform:rotate(45deg);margin-top:-4px;transition:transform .2s}
+  .fu-seq[open] .fs-chev{transform:rotate(-135deg);margin-top:4px}
+  .fu-seq[open] > summary{border-bottom:1px solid var(--line)}
+  .fu-steps .fu-head,.fu-steps .fu-step{display:grid;grid-template-columns:90px minmax(0,1fr) 90px auto;gap:20px;align-items:center;padding:12px 20px}
+  .fu-steps .fu-head{font-family:var(--util);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--taupe);border-bottom:1px solid var(--line);padding-top:10px;padding-bottom:10px}
+  .fu-steps .fu-step{border-bottom:1px solid var(--line);cursor:pointer}
+  .fu-steps .fu-step:hover{background:var(--cream-2)}
+  .fu-steps .fu-step.is-off{opacity:.55}
+  .fu-steps .fu-day{font-family:var(--util);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;font-weight:600}
+  .fu-steps .fu-subj{font-family:var(--disp);font-weight:600;font-size:1.08rem;line-height:1.15}
+  .fu-steps .fu-prev{color:var(--ink-soft);font-size:.9rem;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fu-steps .fu-st{font-family:var(--util);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--green)}
+  .fu-steps .fu-step.is-off .fu-st{color:var(--ink-soft)}
+  .fu-steps .fu-add{padding:12px 20px}
+  @media(max-width:760px){
+    .fu-seq > summary{grid-template-columns:minmax(0,1fr) 18px;grid-template-areas:"n c" "k c" "d c";gap:4px 12px;padding:14px 16px}
+    .fu-seq .fs-name{grid-area:n}.fu-seq .fs-count{grid-area:k}.fu-seq .fs-days{grid-area:d;white-space:normal}.fu-seq .fs-chev{grid-area:c}
+    .fu-steps .fu-head{display:none}
+    .fu-steps .fu-step{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"d s e" "x x x";gap:4px 12px;padding:12px 16px}
+    .fu-steps .fu-day{grid-area:d}.fu-steps .fu-st{grid-area:s;justify-self:start}.fu-steps .fu-edit{grid-area:e}.fu-steps .fu-text{grid-area:x}
+    .fu-steps .fu-add{padding:12px 16px}
+  }
+  .fu-switch{border:1px solid var(--line,#E7DECC);background:var(--cream-2);padding:18px 20px;margin:0 0 28px}
+  .fu-switch .fu-top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+  .fu-switch .fu-state{font-family:var(--disp);font-weight:600;font-size:1.15rem}
+  .fu-switch .fu-state b{color:var(--ink-soft)}
+  .fu-switch .fu-state b.on{color:var(--green)}
+  .fu-switch .fu-from{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+  .fu-switch .fu-from label{font-family:var(--util);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+  .fu-switch .fu-from input{flex:1;min-width:240px;padding:9px 11px;border:1px solid var(--line,#E7DECC);background:#fff;font:inherit}
+  .fu-switch .fu-help{font-size:.85rem;color:var(--ink-soft);margin:12px 0 0;line-height:1.55}
+  .tpl-gh{font-family:var(--disp);font-weight:600;font-size:1.15rem;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .ana-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:22px}
+  .ana-card{background:#fff;border:1px solid var(--line);padding:18px 20px}
+  .ana-card.gold{border-color:var(--gold);background:var(--cream)}
+  .an{font-family:var(--disp);font-weight:700;font-size:1.7rem}
+  .al{font-family:var(--util);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-top:4px}
+  .al .up{color:var(--green)} .al .down{color:#b9442f}
+  .ana-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .ana-box{background:#fff;border:1px solid var(--line);padding:18px 20px}
+  .ana-box h3{font-family:var(--disp);font-size:1.05rem;margin-bottom:10px}
+  .ana-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--cream-2);font-size:.95rem}
+  .ana-row:last-child{border-bottom:none}
+  @media(max-width:760px){.ana-cols{grid-template-columns:1fr}}
+  .ana-web{margin-top:34px;padding-top:26px;border-top:1px solid var(--line)}
+  .ana-web h2{font-family:var(--disp);font-size:1.5rem;margin-bottom:4px}
+  .ana-sub{font-family:var(--util);font-size:.68rem;letter-spacing:.04em;color:var(--ink-soft);margin-bottom:18px}
+  .ana-web .ana-box{margin-bottom:14px}
+  .ana-page{padding:9px 0;border-bottom:1px solid var(--cream-2)}
+  .ana-page:last-child{border-bottom:none}
+  .ana-page .pn{display:flex;justify-content:space-between;gap:12px;font-size:.95rem}
+  .ana-page .pn span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ana-page .pn b{font-weight:700}
+  .ana-page .pd{font-family:var(--util);font-size:.62rem;letter-spacing:.04em;color:var(--ink-soft);margin-top:2px}
+  .ana-ig{color:var(--gold-deep);font-weight:600}
+  .lead-notes textarea{width:100%;font-family:var(--body);font-size:.98rem;line-height:1.5;padding:.8em .9em;border:1px solid var(--line);background:var(--cream);resize:vertical}
+
+  @media(max-width:720px){
+    .summary{grid-template-columns:1fr 1fr}
+    .row{grid-template-columns:64px 1fr;grid-template-areas:"t m" "a a"}
+    .thumb{grid-area:t;width:64px;height:48px}
+    .rmeta{grid-area:m}
+    .ractions{grid-area:a;justify-content:flex-start;flex-wrap:wrap}
+    .three{grid-template-columns:1fr 1fr}
+    .gitem .gctrls{opacity:1}
+    .viewhead{flex-direction:column;align-items:flex-start;gap:14px}
+    .lead-row{grid-template-columns:1fr;gap:8px;padding:10px 14px}
+    .lead-side{flex-wrap:wrap;justify-content:flex-start;gap:8px}
+    .lead-date{min-width:0;text-align:left}
+    .lead-stats{gap:4px 16px}
+    .lead-comm .lc-miss{margin-left:0}
+    .viewnav{order:-1}
+  }
+
+  .bp-sec{font-family:var(--util);font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-deep);margin:22px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+  .bp-help{font-size:.88rem;color:var(--ink-soft);margin-bottom:8px;line-height:1.5}
+  .bp-img{border:1px dashed var(--line);background:var(--cream-2);padding:8px}
+  .bp-img img{width:100%;max-height:180px;object-fit:cover;display:block;margin-bottom:8px}
+  .bp-empty{font-family:var(--util);font-size:.68rem;letter-spacing:.08em;color:var(--taupe);padding:10px 2px}
+  .bp-imgbtns{display:flex;gap:8px;flex-wrap:wrap}
+  .bp-focus{position:relative;display:inline-block;max-width:100%;cursor:crosshair;margin-bottom:6px;line-height:0}
+  .bp-img .bp-focus img{display:block;width:auto;height:auto;max-width:100%;max-height:260px;margin:0;object-fit:fill}
+  .bp-dot{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid #fff;
+    box-shadow:0 0 0 2px var(--gold-deep),0 1px 6px rgba(0,0,0,.5);pointer-events:none}
+  .bp-fprev{display:flex;gap:10px;align-items:flex-end;margin:6px 0 10px;flex-wrap:wrap}
+  .bp-fp{display:flex;flex-direction:column;gap:4px}
+  .bp-fp span{display:block;overflow:hidden;background:var(--cream-3);border:1px solid var(--line)}
+  .bp-img .bp-fp img{width:100%;height:100%;max-height:none;margin:0;object-fit:cover}
+  .bp-fp small{font-family:var(--util);font-size:.6rem;letter-spacing:.08em;color:var(--taupe)}
+  .bp-fp.card span{width:120px;aspect-ratio:4/3}
+  .bp-fp.wide span{width:190px;aspect-ratio:21/9}
+  .bp-fp.tall span{width:62px;aspect-ratio:2/3}
+  .bp-pair{border:1px solid var(--line);background:#fff;padding:10px;margin-bottom:10px}
+  .bp-pairhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .bp-pairhead .bp-pairn{font-family:var(--util);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-deep);white-space:nowrap}
+  .bp-pairhead input{flex:1 1 180px;min-width:0}
+  .bp-pairbtns{display:flex;gap:6px}
+  .bp-pairgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .bp-gal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 8px}
+  .bp-gitem{border:1px solid var(--line);background:#fff;padding:6px;min-width:0;display:flex;flex-direction:column;gap:6px}
+  .bp-gitem .bp-gth{aspect-ratio:4/3;background:var(--cream-2);overflow:hidden}
+  .bp-gitem .bp-gth img{width:100%;height:100%;object-fit:cover;display:block}
+  .bp-gitem input{width:100%;min-width:0;font-size:.9rem;padding:6px 8px}
+  .bp-gitem .bp-gbtns{display:flex;flex-wrap:wrap;gap:4px}
+  .bp-gitem .bp-gbtns .btn{padding:4px 8px;font-size:.66rem}
+  .bp-gbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .bp-gbar small{font-family:var(--util);font-size:.66rem;letter-spacing:.06em;color:var(--taupe)}
+  @media (max-width:600px){.bp-gal{grid-template-columns:1fr 1fr}}
+  .bp-side small{display:block;font-family:var(--util);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--taupe);margin-bottom:4px}
+  .bp-type{display:inline-block;font-family:var(--util);font-size:.55rem;letter-spacing:.14em;text-transform:uppercase;padding:.3em .6em;margin-right:6px;vertical-align:middle}
+  .bp-type.story{background:var(--gold);color:var(--ink)}
+  .bp-type.guide{background:#2e6b3f;color:#eaf3ec}
+  .bp-type.seller{background:#1A1A1A;color:#C9A961}
+  /* blog list: title, type, status and buttons in their own columns */
+  .blog-rows .row{grid-template-columns:minmax(0,1fr) 170px 160px auto;grid-template-areas:none;gap:20px}
+  .blog-rows .row > *{grid-area:auto}
+  .blog-rows .bl-head{display:grid;grid-template-columns:minmax(0,1fr) 170px 160px auto;gap:20px;padding:10px 18px;border-bottom:1px solid var(--line);font-family:var(--util);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--taupe)}
+  .blog-rows .bl-head span:last-child{min-width:118px}
+  .blog-rows .addr{line-height:1.15}
+  .blog-rows .bl-place{color:var(--ink-soft);font-size:.92rem;margin-top:4px}
+  .blog-rows .bl-type .bp-type{margin-right:0}
+  .blog-rows .bl-when{font-family:var(--util);font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);line-height:1.5}
+  .blog-rows .bl-when b{display:block;font-weight:600;color:var(--ink);letter-spacing:.12em}
+  .blog-rows .bl-when .hidden-tag{margin-left:0}
+  .blog-rows .ractions{justify-content:flex-end;min-width:118px}
+  @media(max-width:860px){
+    .blog-rows .bl-head{display:none}
+    .blog-rows .row{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"main main" "type when" "act act";gap:8px 12px;padding:14px 16px}
+    .blog-rows .bl-main{grid-area:main}
+    .blog-rows .bl-type{grid-area:type}
+    .blog-rows .bl-when{grid-area:when;align-self:center}
+    .blog-rows .bl-when b{display:inline;margin-right:.5em}
+    .blog-rows .ractions{grid-area:act;justify-content:flex-start;min-width:0;margin-top:4px}
+  }
+  /* blog editor: roomier writing space */
+  #blogDrawer{width:min(860px,100%)}
+  #blogDrawer.bp-full{transform:none;transition:none;width:100%}
+  .bp-bodyhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .bp-words{font-family:var(--util);font-size:.66rem;letter-spacing:.06em;color:var(--taupe)}
+  #bp_body{min-height:62vh;font-family:ui-monospace,Menlo,monospace;font-size:.95rem;line-height:1.6;resize:vertical}
+  .bp-bodywrap.full{position:fixed;inset:0;z-index:80;background:var(--cream);padding:18px clamp(16px,4vw,48px) 22px;display:flex;flex-direction:column}
+  .bp-bodywrap.full>*{width:100%;max-width:1000px;margin-left:auto;margin-right:auto}
+  .bp-bodywrap.full .fld{flex:1;display:flex;flex-direction:column;margin-bottom:0;min-height:0}
+  .bp-bodywrap.full #bp_body{flex:1;min-height:0;resize:none;font-size:1.02rem}
+
+  /* photo crop */
+  .cropwrap{position:fixed;inset:0;z-index:90;background:rgba(15,14,13,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+  .cropwrap[hidden]{display:none}
+  .crop-box{background:var(--cream);width:min(980px,100%);max-height:100%;display:flex;flex-direction:column;box-shadow:var(--paper-shadow)}
+  .crop-head{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:var(--ink);color:var(--cream);flex:none}
+  .crop-head h3{font-family:var(--disp);font-weight:600;font-size:1.15rem;margin:0}
+  .crop-head .x{background:none;border:0;color:var(--cream);font-size:1.6rem;line-height:1;padding:2px 8px}
+  .crop-stage{background:#222;height:min(62vh,560px);flex:none}
+  .crop-stage img{display:block;max-width:100%}
+  .crop-tools{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;padding:12px 18px 4px}
+  .crop-group{display:flex;flex-wrap:wrap;gap:6px}
+  .crop-group .btn.on{background:var(--ink);color:var(--cream)}
+  .crop-hint{font-family:var(--util);font-size:.7rem;color:var(--ink-soft);line-height:1.5;padding:4px 18px 0}
+  .crop-foot{display:flex;gap:10px;align-items:center;padding:12px 18px;border-top:1px solid var(--line);margin-top:10px}
+  .crop-foot .spacer{flex:1}
+  .cropwrap.round .cropper-view-box,.cropwrap.round .cropper-face{border-radius:50%}
+  .take-panel{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);padding:14px 16px;margin-bottom:18px}
+  .take-panel img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);background:var(--cream-2);flex:none}
+  .take-panel .tp-text{flex:1;min-width:0}
+  .take-panel .tp-title{font-family:var(--disp);font-weight:600;font-size:1.05rem}
+  .take-panel .tp-sub{font-family:var(--util);font-size:.72rem;color:var(--ink-soft);margin-top:3px;line-height:1.5}
+  .take-panel .tp-btns{display:flex;gap:8px;flex-wrap:wrap}
+  @media(max-width:600px){.take-panel{flex-wrap:wrap}.take-panel .tp-text{flex:1 1 160px}.take-panel .tp-btns{flex-basis:100%}}
+  @media(max-width:720px){.crop-stage{height:52vh}.crop-tools{padding:10px 12px 2px}.crop-foot{padding:10px 12px}}
+</style>
+</head>
+<body>
+
+<!-- ===== login gate ===== -->
+<div class="gate" id="gate">
+  <div class="name">RALPH RICHARDSON</div>
+  <div class="sub">Listings CMS</div>
+  <div class="pwbox" id="pwbox">
+    <label for="email">Admin sign in</label>
+    <input id="email" type="email" autocomplete="username" placeholder="Email" style="margin-bottom:10px">
+    <input id="pw" type="password" autocomplete="current-password" placeholder="Password" onkeydown="if(event.key==='Enter')login()">
+    <button class="btn gold" onclick="login()">Sign in</button>
+    <div class="pwerr" id="pwErr"></div>
+  </div>
+  <div class="gatehint">Sign in with your Supabase admin account. &nbsp;build cms-live-v38-followups-layout</div>
+</div>
+
+<div class="topbar">
+  <div class="brand"><span class="name">RALPH RICHARDSON</span><span class="sub">Results That Move You</span></div>
+  <div class="right">
+    <nav class="viewnav">
+      <button id="navLeads" class="vnav on" onclick="setView('leads')">Leads<span class="cnt" id="leadCount">0</span></button>
+      <button id="navPipeline" class="vnav" onclick="setView('pipeline')">Pipeline</button>
+      <button id="navFollowups" class="vnav" onclick="setView('followups')">Follow Ups</button>
+      <button id="navAnalytics" class="vnav" onclick="setView('analytics')">Analytics</button>
+      <span class="vnav-div" aria-hidden="true"></span>
+      <button id="navListings" class="vnav sec" onclick="setView('listings')">Listings</button>
+      <button id="navReviews" class="vnav sec" onclick="setView('reviews')">Reviews</button>
+      <button id="navBlog" class="vnav sec" onclick="setView('blog')">Blog</button>
+      <a class="vnav sec" href="/netsheet" target="_blank" rel="noopener" style="text-decoration:none">Netsheet &#8599;</a>
+      <a class="vnav sec" href="/payment-comparison" target="_blank" rel="noopener" style="text-decoration:none">Payments &#8599;</a>
+    </nav>
+    <button class="btn ghost on-dark sm" onclick="signOut()">Sign out</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- ===== LISTINGS VIEW ===== -->
+  <div id="listingsView" style="display:none">
+    <div class="viewhead">
+      <div><p class="eyebrow">Manage your portfolio</p><h1>Your <em>listings</em>.</h1></div>
+      <button class="btn gold" onclick="openEditor()">+ New listing</button>
+    </div>
+
+    <div class="summary" id="summary"></div>
+
+    <div class="toolbar">
+      <div class="chips" id="chips"></div>
+      <div class="search"><input id="search" type="search" placeholder="Search address or city" aria-label="Search listings" oninput="render()"></div>
+    </div>
+
+    <div id="list"></div>
+
+    <div class="note">
+      Connected to Supabase. Listings here read from and write to your database, and photos upload to your <b>listings</b> Storage bucket (compressed in the browser first, resize to 1600px wide, WebP). Edits, status changes, and deletes take effect immediately.
+    </div>
+  </div>
+
+  <!-- ===== LEADS VIEW ===== -->
+  <div id="leadsView">
+    <div class="viewhead leads-head">
+      <div><p class="eyebrow">Every channel, one inbox</p><h1>Your <em>leads</em>.</h1></div>
+      <button class="btn gold sm" onclick="openAddLead()">+ Add lead</button>
+    </div>
+
+    <div class="lead-comm" id="leadComm"></div>
+    <div class="lead-stats" id="leadSummary"></div>
+
+    <div class="toolbar">
+      <div class="chips" id="leadChips"></div>
+      <select class="type-sel" id="leadTypeSel" aria-label="Buyer or seller" onchange="setLeadTypeFilter(this.value)"></select>
+      <div class="search"><input id="leadSearch" type="search" placeholder="Search name or email" aria-label="Search leads" oninput="renderLeads()"></div>
+    </div>
+
+    <div id="leadList"></div>
+    <div class="lead-more" id="leadMore"></div>
+
+    <div class="note">
+      These read live from your Supabase <b>leads</b> table, fed by the open house, contact, and home valuation forms on your site (wired in the next step). A new submission appears here on its own. Tap any lead to see the full submission and mark it contacted.
+    </div>
+  <div class="blocked-panel" id="blockedPanel" style="display:none">
+    <div class="tpl-gh" style="margin-top:26px">Blocked senders</div>
+    <div id="blockedList"></div>
+  </div>
+  </div>
+
+  <!-- ===== REVIEWS VIEW ===== -->
+  <div id="reviewsView" style="display:none">
+    <div class="viewhead">
+      <div><p class="eyebrow">Shown on your website</p><h1>Your <em>reviews</em>.</h1></div>
+      <button class="btn gold" onclick="openReview()">+ New review</button>
+    </div>
+    <div id="rvAdminList"></div>
+    <div class="note">
+      Published reviews appear on the /reviews page in this order. Star up to three to feature them on the home page. Keep review text verbatim from Google.
+    </div>
+  </div>
+
+  <!-- ===== BLOG VIEW ===== -->
+  <div id="blogView" style="display:none">
+    <div class="viewhead">
+      <div><p class="eyebrow">Sold stories, neighborhood guides and seller tips</p><h1>Your <em>blog</em>.</h1></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn gold" onclick="openPost(null,'story')">+ Sold story</button>
+        <button class="btn gold" onclick="openPost(null,'guide')">+ Neighborhood guide</button>
+        <button class="btn gold" onclick="openPost(null,'seller')">+ Seller tips</button>
+      </div>
+    </div>
+    <div class="take-panel">
+      <img id="takePhotoImg" src="/images/ralph-take.webp" alt="Your photo">
+      <div class="tp-text"><div class="tp-title">Your photo in &ldquo;Ralph&rsquo;s take&rdquo;</div><div class="tp-sub">Shown in a circle to the left of your take on every article.</div></div>
+      <div class="tp-btns"><button type="button" class="btn ghost sm" onclick="takeRecrop()">Crop</button><button type="button" class="btn ghost sm" onclick="takePickNew()">Replace photo</button></div>
+    </div>
+    <input id="takeFile" type="file" accept="image/*" hidden onchange="takeUploadPicked(this.files)">
+    <div id="blogList"></div>
+    <div class="note">
+      Drafts are only visible here. Published posts appear at listwithralph.com/blog, newest first. Sold stories pull the photos and home details from the listing you pick. Neighborhood guides automatically show your listings whose community name contains the neighborhood name.
+    </div>
+  </div>
+
+  <!-- ===== PIPELINE VIEW ===== -->
+  <div id="pipelineView" style="display:none">
+    <div class="viewhead"><div><p class="eyebrow">Every lead, by stage</p><h1>Your <em>pipeline</em>.</h1></div></div>
+    <div class="lead-comm" id="pipeComm"></div>
+    <div class="pipe" id="pipeBoard"></div>
+  </div>
+
+  <!-- ===== FOLLOW UPS VIEW ===== -->
+  <div id="followupsView" style="display:none">
+    <div class="viewhead"><div><p class="eyebrow">Automated email sequences</p><h1>Follow <em>ups</em>.</h1></div></div>
+    <div class="fu-switch" id="fuSwitch">
+      <div class="fu-top">
+        <div class="fu-state">Sending to leads: <b id="fuState">Off</b></div>
+        <button class="btn gold sm" id="fuToggle" onclick="toggleFollowupSending()">Turn on</button>
+      </div>
+      <div class="fu-from">
+        <label for="fuFrom">Send from</label>
+        <input id="fuFrom" type="text" placeholder="Ralph Richardson &lt;ralph@yourdomain.com&gt;">
+        <button class="btn ghost sm" onclick="saveFollowupFrom()">Save</button>
+      </div>
+      <p class="fu-help" id="fuHelp">While this is off, no lead gets a follow-up email. The send-from address must be on a domain you have verified in Resend. When you turn it on, only leads who come in from that moment get emails, so older leads are never emailed in a batch. Replies go to your alert inbox.</p>
+    </div>
+    <div class="fu-label">Email sequences <span>Tap a form to see and edit its emails</span></div>
+    <div id="tplList"></div>
+    <div class="note">Each form type has its own sequence. Day 0 sends shortly after the lead arrives; later steps count from the same moment. Sequences only run for leads in New or Contacted, and never for a paused lead.</div>
+  </div>
+
+  <!-- ===== ANALYTICS VIEW ===== -->
+  <div id="analyticsView" style="display:none">
+    <div class="viewhead"><div><p class="eyebrow">How the machine is running</p><h1>Analytics.</h1></div></div>
+    <div id="anaBody"></div>
+  </div>
+</div>
+
+<!-- editor -->
+<div class="scrim" id="scrim" onclick="closeEditor()"></div>
+<aside class="editor" id="editor" aria-label="Listing editor">
+  <div class="ed-head">
+    <h2 id="edTitle">New listing</h2>
+    <button class="x" onclick="closeEditor()" aria-label="Close">&times;</button>
+  </div>
+  <div class="ed-body" id="edBody"></div>
+  <div class="ed-foot">
+    <button class="btn danger sm" id="edDelete" onclick="deleteCurrent()">Delete</button>
+    <span class="spacer"></span>
+    <button class="btn ghost sm" onclick="closeEditor()">Cancel</button>
+    <button class="btn gold sm" onclick="saveListing()">Save listing</button>
+  </div>
+</aside>
+
+<aside class="editor" id="leadDrawer" aria-label="Lead detail">
+  <div class="ed-head">
+    <h2 id="leadTitle">Lead</h2>
+    <button class="x" onclick="closeEditor()" aria-label="Close">&times;</button>
+  </div>
+  <div class="ed-body" id="leadBody"></div>
+  <div class="ed-foot">
+    <button class="btn ghost sm" onclick="closeEditor()">Close</button>
+    <button class="btn danger sm" id="leadDeleteBtn" onclick="deleteCurrentLead()">Delete lead</button>
+    <button class="btn danger sm" id="leadBlockBtn" onclick="blockCurrentSender()">Block sender</button>
+    <span class="spacer"></span>
+    <select class="stage-sel" id="leadStageSel" onchange="if(currentLead) setLeadStage(currentLead, this.value)"></select>
+  </div>
+</aside>
+
+<aside class="editor" id="rvDrawer" aria-label="Review editor">
+  <div class="ed-head">
+    <h2 id="rvTitle">New review</h2>
+    <button class="x" onclick="closeReviewDrawer()" aria-label="Close">&times;</button>
+  </div>
+  <div class="ed-body">
+    <div>
+      <div class="fld"><label>Reviewer name</label><input id="rv_name" type="text"></div>
+      <div class="fld"><label>Posted (e.g. 2 years ago)</label><input id="rv_posted" type="text"></div>
+      <div class="fld"><label>Tags (choose all that apply)</label>
+        <label style="display:flex;align-items:center;gap:.6em;font-family:var(--body);font-size:.95rem;cursor:pointer;text-transform:none;letter-spacing:0;color:var(--ink)"><input class="rvTagBox" type="checkbox" value="Listing Service" style="width:auto"> Listing Service</label>
+        <label style="display:flex;align-items:center;gap:.6em;font-family:var(--body);font-size:.95rem;cursor:pointer;text-transform:none;letter-spacing:0;color:var(--ink);margin-top:.35em"><input class="rvTagBox" type="checkbox" value="Repair Program" style="width:auto"> Repair Program</label>
+        <label style="display:flex;align-items:center;gap:.6em;font-family:var(--body);font-size:.95rem;cursor:pointer;text-transform:none;letter-spacing:0;color:var(--ink);margin-top:.35em"><input class="rvTagBox" type="checkbox" value="Buying" style="width:auto"> Buying</label>
+      </div>
+      <div class="fld"><label>Rating</label><select id="rv_rating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div>
+      <div class="fld"><label>Short excerpt (shown on the home page when featured)</label><textarea id="rv_excerpt" rows="2"></textarea></div>
+      <div class="fld"><label>Full review (verbatim)</label><textarea id="rv_body" rows="10"></textarea></div>
+      <label style="display:flex;align-items:center;gap:.6em;font-family:var(--body);font-size:.95rem;cursor:pointer"><input id="rv_published" type="checkbox" style="width:auto" checked> Visible on the website</label>
+      <label style="display:flex;align-items:center;gap:.6em;font-family:var(--body);font-size:.95rem;cursor:pointer;margin-top:.4em"><input id="rv_featured" type="checkbox" style="width:auto"> Featured on the home page</label>
+    </div>
+  </div>
+  <div class="ed-foot">
+    <button class="btn danger sm" id="rvDelete" onclick="deleteReview()">Delete</button>
+    <span class="spacer"></span>
+    <button class="btn ghost sm" onclick="closeReviewDrawer()">Cancel</button>
+    <button class="btn gold sm" onclick="saveReview()">Save review</button>
+  </div>
+</aside>
+
+<aside class="editor" id="tplDrawer" aria-label="Follow-up editor">
+  <div class="ed-head">
+    <h2 id="tplTitle">Edit follow-up</h2>
+    <button class="x" onclick="closeTplDrawer()" aria-label="Close">&times;</button>
+  </div>
+  <div class="ed-body">
+    <div>
+      <div class="fld"><label>Send on day (0 = right away)</label><input id="tpl_day" type="number" min="0" step="1"></div>
+      <div class="fld"><label>Subject</label><input id="tpl_subject" type="text"></div>
+      <div class="fld"><label>Email body ({{first_name}} fills in automatically)</label><textarea id="tpl_body" rows="14"></textarea></div>
+      <label style="display:flex;align-items:center;gap:.6em;font-family:var(--body);font-size:.95rem;cursor:pointer"><input id="tpl_active" type="checkbox" style="width:auto" checked> Active (unchecked steps are skipped)</label>
+    </div>
+  </div>
+  <div class="ed-foot">
+    <button class="btn danger sm" id="tplDelete" onclick="deleteTemplate()">Delete</button>
+    <span class="spacer"></span>
+    <button class="btn ghost sm" onclick="closeTplDrawer()">Cancel</button>
+    <button class="btn gold sm" onclick="saveTemplate()">Save</button>
+  </div>
+</aside>
+
+<aside class="editor" id="addDrawer" aria-label="Add lead">
+  <div class="ed-head">
+    <h2>Add a lead</h2>
+    <button class="x" onclick="closeAddLeadDrawer()" aria-label="Close">&times;</button>
+  </div>
+  <div class="ed-body">
+    <div>
+      <div class="fld"><label>Where did this lead come from?</label><select id="al_source">
+        <option value="referral">Referral</option>
+        <option value="instagram">Instagram</option>
+        <option value="facebook">Facebook</option>
+        <option value="zillow">Zillow</option>
+        <option value="phone_call">Phone Call</option>
+        <option value="open_house">Open House</option>
+        <option value="other">Other</option>
+      </select></div>
+      <div class="fld"><label>Buyer or seller?</label><select id="al_type">
+        <option value="">Not sure yet</option>
+        <option value="seller">Seller</option>
+        <option value="buyer">Buyer</option>
+        <option value="both">Buyer and seller</option>
+      </select></div>
+      <div class="fld"><label>Name</label><input id="al_name" type="text"></div>
+      <div class="fld"><label>Email</label><input id="al_email" type="email"></div>
+      <div class="fld"><label>Phone</label><input id="al_phone" type="tel"></div>
+      <div class="fld"><label>Notes (what you know so far)</label><textarea id="al_notes" rows="4"></textarea></div>
+      <div class="note" style="margin-top:4px">New leads start in the New stage with follow-up emails active. Open the lead afterward to set a stage, pause follow-ups, or add a deal value.</div>
+    </div>
+  </div>
+  <div class="ed-foot">
+    <span class="spacer"></span>
+    <button class="btn ghost sm" onclick="closeAddLeadDrawer()">Cancel</button>
+    <button class="btn gold sm" onclick="saveNewLead()">Add lead</button>
+  </div>
+</aside>
+
+<aside class="editor" id="blogDrawer" aria-label="Blog post editor">
+  <div class="ed-head">
+    <h2 id="bpTitle">New post</h2>
+    <button class="x" onclick="closeBlogDrawer()" aria-label="Close">&times;</button>
+  </div>
+  <div class="ed-body" id="bpBody">
+    <div class="fld"><label>Type</label><select id="bp_type" onchange="bpTypeChanged()"><option value="story">Sold story</option><option value="guide">Neighborhood guide</option><option value="seller">Seller tips article</option></select></div>
+    <div class="fld"><label>Title (put *stars* around words to make them gold italic)</label><input id="bp_title" type="text" oninput="bpAutoSlug()"></div>
+    <div class="fld"><label>Web address: listwithralph.com/blog/<b id="bp_slugshow"></b></label><input id="bp_slug" type="text" oninput="bpSlugTouched=true;bpShowSlug()"></div>
+    <div class="fld"><label>Subtitle (under the title; stories fill this from the listing if left blank)</label><input id="bp_subtitle" type="text"></div>
+    <div class="fld"><label>Card summary (one or two sentences on the blog home page)</label><textarea id="bp_excerpt" rows="2"></textarea></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">
+      <div class="fld"><label>Neighborhood</label><input id="bp_neighborhood" type="text" list="bpHoods"></div>
+      <div class="fld"><label>City</label><input id="bp_city" type="text"></div>
+    </div>
+    <datalist id="bpHoods"><option>Dos Lagos</option><option>Riverwalk</option><option>Rosena Ranch</option><option>Madeira</option><option>Heritage Lake</option><option>Victoria Grove</option></datalist>
+
+    <div class="fld"><label>Cover photo <span id="bp_coverhint"></span></label>
+      <div class="bp-img" id="bp_cover_box"></div>
+    </div>
+
+    <div id="bpStory">
+      <p class="bp-sec">Sold story details</p>
+      <div class="fld"><label>Listing</label><select id="bp_listing"></select></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">
+        <div class="fld"><label>Sold price</label><input id="bp_sold_price" type="number" min="0" step="1000"></div>
+        <div class="fld"><label>Days on market</label><input id="bp_dom" type="number" min="0"></div>
+        <div class="fld"><label>Offers received</label><input id="bp_offers" type="number" min="0"></div>
+        <div class="fld"><label>Percent of list price</label><input id="bp_pct" type="number" min="0" step="0.1" placeholder="e.g. 101"></div>
+      </div>
+      <div class="fld"><label>Client quote (optional)</label><textarea id="bp_quote" rows="3"></textarea></div>
+      <div class="fld"><label>Quote credit</label><input id="bp_quote_name" type="text" placeholder="Maria G. &middot; Google review"></div>
+      <div class="fld"><label>Before and after photos</label>
+        <div class="bp-help">Add a pair for each room or spot you want to show. They appear in this order wherever <b>[before-after]</b> sits in the article.</div>
+        <div id="bp_pairs"></div>
+        <button type="button" class="btn ghost sm" onclick="bpAddPair()">+ Add another pair</button>
+      </div>
+    </div>
+
+    <div id="bpGuide">
+      <div id="bpFacts">
+      <p class="bp-sec">Neighborhood quick facts</p>
+      <div class="fld"><label>Homes</label><input id="bp_fact_homes" type="text" placeholder="One and two story"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">
+        <div class="fld"><label>Price label</label><input id="bp_fact_median_label" type="text" placeholder="Median sale, Aug to Oct 2026"></div>
+        <div class="fld"><label>Price</label><input id="bp_fact_median" type="text" placeholder="$642,500"></div>
+      </div>
+      <div class="fld"><label>HOA</label><input id="bp_fact_hoa" type="text" placeholder="About $77 a month"></div>
+      </div>
+      <div class="fld" id="bpGalleryFld"><label>Photo gallery (optional)</label>
+        <div class="bp-help">Add a few photos of the neighborhood. They show together in one small gallery at the end of the article, before your take. Visitors tap a photo to see it full size. To place the gallery somewhere else, put <b>[gallery]</b> on its own line in the article.</div>
+        <div id="bp_gallery"></div>
+        <div class="bp-gbar"><button type="button" class="btn ghost sm" id="bpGalAdd" onclick="bpGalPick()">+ Add photos</button><small id="bpGalCount"></small></div>
+      </div>
+      <div class="fld"><label>Ralph's take</label><textarea id="bp_ralph_take" rows="5"></textarea></div>
+      <div class="fld"><label>Sources note (small print under the article)</label><input id="bp_sources_note" type="text"></div>
+    </div>
+
+    <p class="bp-sec">The article</p>
+    <div class="bp-bodywrap" id="bpBodyWrap">
+    <div class="bp-bodyhead"><span class="bp-words" id="bpWords"></span><button type="button" class="btn ghost sm" id="bpFullBtn" onclick="bpToggleFull()">Full screen</button></div>
+    <div class="bp-help">Start a line with <b>## </b> for a heading, <b>- </b> for a bullet. Use <b>*word*</b> for gold italic in headings, <b>**word**</b> for bold, and <b>[text](https://...)</b> for a link. Leave a blank line between paragraphs. For a call-to-action box, put <b>[box Your label]</b> on its own line, then a <b>### </b> title, your text, and any button links each on their own line, then <b>[/box]</b>. To let readers download a PDF after they give their name, email and phone, add a line like <b>[download /toolkit/home_staging_guide.pdf | Download the guide]</b> inside the box.<span id="bpSlotHelp"> Put <b>[before-after]</b> or <b>[quote]</b> on their own line to place those.</span></div>
+    <div class="fld"><textarea id="bp_body" rows="24" oninput="bpCountWords()"></textarea></div>
+    </div>
+
+    <label style="display:flex;align-items:center;gap:.6em;font-family:var(--body);font-size:1rem;cursor:pointer;margin-top:6px"><input id="bp_published" type="checkbox" style="width:auto"> Published (visible on the website)</label>
+  </div>
+  <div class="ed-foot">
+    <button class="btn danger sm" id="bpDelete" onclick="deletePost()">Delete</button>
+    <span class="spacer"></span>
+    <button class="btn ghost sm" onclick="closeBlogDrawer()">Cancel</button>
+    <button class="btn gold sm" onclick="savePost()">Save</button>
+  </div>
+</aside>
+<input id="bpFile" type="file" accept="image/*" hidden onchange="bpUploadPicked(this.files)">
+<input id="bpGalFile" type="file" accept="image/*" multiple hidden onchange="bpGalPicked(this.files)">
+
+<div class="cropwrap" id="cropModal" role="dialog" aria-modal="true" aria-labelledby="cropTitle" hidden>
+  <div class="crop-box">
+    <div class="crop-head"><h3 id="cropTitle">Crop photo</h3><button type="button" class="x" onclick="cropFinish(false)" aria-label="Close">&times;</button></div>
+    <div class="crop-stage"><img id="cropImg" alt=""></div>
+    <div class="crop-tools">
+      <div class="crop-group" id="cropRatios"></div>
+      <div class="crop-group">
+        <button type="button" class="btn ghost sm" onclick="cropper&&cropper.rotate(-90)" title="Rotate left">&#8634; Rotate</button>
+        <button type="button" class="btn ghost sm" onclick="cropper&&cropper.rotate(90)" title="Rotate right">Rotate &#8635;</button>
+        <button type="button" class="btn ghost sm" onclick="cropFlip()" title="Mirror left to right">Flip</button>
+        <button type="button" class="btn ghost sm" onclick="cropper&&cropper.zoom(0.1)" title="Zoom in">+</button>
+        <button type="button" class="btn ghost sm" onclick="cropper&&cropper.zoom(-0.1)" title="Zoom out">&minus;</button>
+        <button type="button" class="btn ghost sm" onclick="cropReset()">Reset</button>
+      </div>
+    </div>
+    <div class="crop-hint" id="cropHint"></div>
+    <div class="crop-foot">
+      <button type="button" class="btn ghost sm" onclick="cropFinish(false)">Cancel</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn gold sm" id="cropUse" onclick="cropFinish(true)">Use photo</button>
+    </div>
+  </div>
+</div>
+
+<input id="fileInput" type="file" accept="image/*" multiple hidden onchange="handleFiles(this.files)">
+<input id="fpInput" type="file" accept="image/*" multiple hidden onchange="handleFloorplans(this.files)">
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= Supabase ================= */
+const SUPABASE_URL = "https://emguqhnftdvhbufcddtz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_emkrL8EVhWO0CAH4R0Wiug_BZtPGv9T";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+/* ---------- auth ---------- */
+async function login(){
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("pw").value;
+  document.getElementById("pwErr").textContent = "";
+  if(!email || !password){ loginError("Enter your email and password."); return; }
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  if(error){ loginError(error.message || "Sign in failed."); return; }
+  enterApp();
+}
+function loginError(msg){
+  document.getElementById("pwErr").textContent = msg;
+  const b = document.getElementById("pwbox");
+  b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+}
+async function enterApp(){
+  document.getElementById("gate").classList.add("hidden");
+  setView("leads");
+  await Promise.all([loadListings(), loadLeads(), loadReviews(), loadTemplates(), loadFollowSwitch(), loadBlocked(), loadPosts(), loadTakePhoto()]);
+}
+async function signOut(){
+  await sb.auth.signOut();
+  document.getElementById("pw").value = "";
+  LISTINGS = []; LEADS = [];
+  render(); updateLeadCount(); closeEditor();
+  document.getElementById("gate").classList.remove("hidden");
+}
+
+/* ---------- row mappers (db snake_case <-> ui camelCase) ---------- */
+function fromRow(r){
+  return {
+    id:r.id, slug:r.slug, status:r.status||"soon", statusLabel:r.status_label||"",
+    title:r.title||"", community:r.community||"", address:r.address||"", city:r.city||"", state:r.state||"CA", zip:r.zip||"",
+    price:r.price, soldPrice:r.sold_price, beds:r.beds, baths:r.baths, sqft:r.sqft,
+    yearBuilt:r.year_built, lotSqft:r.lot_sqft, garage:r.garage||"",
+    openHouse:r.open_house||"", heroImage:r.hero_image||"",
+    gallery:r.gallery||[], floorPlans:r.floor_plans||[], tours:r.tours||[],
+    highlights:r.highlights||[], description:r.description||[],
+    published:r.published!==false, sortOrder:r.sort_order||0, featured:r.featured===true, repairProgram:r.repair_program===true, _key:r.slug
+  };
+}
+function toRow(d){
+  return {
+    status:d.status, status_label:d.statusLabel || STATUS[d.status].label,
+    title:d.title||null, community:d.community||null, address:d.address,
+    city:d.city||null, state:d.state||null, zip:d.zip||null,
+    price:d.price, sold_price:d.soldPrice, beds:d.beds, baths:d.baths, sqft:d.sqft,
+    year_built:d.yearBuilt, lot_sqft:d.lotSqft, garage:d.garage||null,
+    open_house:d.openHouse||null, hero_image:d.heroImage||null,
+    gallery:(d.gallery||[]).map(g => ({url:g.url, path:g.path||null, size:g.size||null})),
+    floor_plans:(d.floorPlans||[]).map(f => ({url:f.url, path:f.path||null, label:f.label||""})),
+    tours:(d.tours||[]).map(t => ({url:t.url, label:t.label||""})),
+    highlights:d.highlights||[], description:d.description||[],
+    published:d.published!==false,
+    repair_program:d.repairProgram===true
+  };
+}
+const STAGES = [
+  ["new","New"],["contacted","Contacted"],["appointment","Appointment Set"],
+  ["listed","Listed"],["closed","Closed"],["lost","Lost"]
+];
+function stageLabel(k){ const f=STAGES.find(s=>s[0]===k); return f?f[1]:k; }
+
+
+function mapLead(r){
+  return {id:r.id, source:r.source, status:r.status||"new", created:r.created_at,
+    name:r.name||"", email:r.email||"", phone:r.phone||"", details:r.details||{}, notes:r.notes||"", notesUpdated:r.notes_updated_at||null,
+    stage:r.stage||"new", followupsPaused:r.followups_paused===true,
+    salePrice:r.sale_price, commission:r.commission, leadType:r.lead_type||""};
+}
+function slugify(s){ return (s||"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,""); }
+async function uniqueSlug(base){
+  let s = base || ("listing-"+Date.now());
+  for(let i=0;i<25;i++){
+    const { data } = await sb.from("listings").select("id").eq("slug", s).maybeSingle();
+    if(!data) return s;
+    s = base + "-" + (i+2);
+  }
+  return base + "-" + Date.now();
+}
+
+/* ---------- storage helpers ---------- */
+async function sbUpload(path, blob){
+  return await sb.storage.from("listings").upload(path, blob, { contentType: blob.type || "image/webp", upsert:false });
+}
+function sbPublicUrl(path){
+  return sb.storage.from("listings").getPublicUrl(path).data.publicUrl;
+}
+
+/* ---------- load ---------- */
+let VIEWCOUNTS = {};
+async function loadViewCounts(){
+  try{
+    const { data, error } = await sb.rpc("listing_view_counts");
+    if(error || !data) return;
+    VIEWCOUNTS = {};
+    data.forEach(r => { VIEWCOUNTS[r.slug] = {total:Number(r.total)||0, last7:Number(r.last7)||0}; });
+  }catch(e){}
+}
+
+async function loadListings(){
+  const { data, error } = await sb.from("listings").select("*")
+    .order("sort_order",{ascending:true}).order("created_at",{ascending:false});
+  if(error){ toast("Could not load listings: "+error.message); return; }
+  LISTINGS = (data||[]).map(fromRow);
+  render();
+  loadViewCounts().then(render);
+}
+async function loadLeads(){
+  const { data, error } = await sb.from("leads").select("*").order("created_at",{ascending:false});
+  if(error){ toast("Could not load leads: "+error.message); return; }
+  LEADS = (data||[]).map(mapLead);
+  updateLeadCount();
+  if(currentView==="leads") renderLeads();
+}
+
+/* ---------- status config (mirrors live site badges) ---------- */
+const STATUS = {
+  soon:    {label:"Coming Soon", cls:"soon"},
+  active:  {label:"For Sale",    cls:"active"},
+  pending: {label:"In Escrow",   cls:"pending"},
+  sold:    {label:"Sold",        cls:"sold"}
+};
+const ORDER = ["soon","active","pending","sold"];
+
+let LISTINGS = [];
+let activeFilter = "all";
+let editingId = null;
+let draft = null;
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+function money(n){ return n || n===0 ? "$" + Number(n).toLocaleString("en-US") : ""; }
+/* commission field: 100 or less = percent of the home price, more than 100 = dollars */
+function commIsPct(c){ c = Number(c); return c > 0 && c <= 100; }
+function commDollars(l){
+  const c = Number(l.commission)||0; if(!c) return 0;
+  if(commIsPct(c)) return Math.round((Number(l.salePrice)||0) * c / 100);
+  return c;
+}
+function commLabel(l){
+  const d = commDollars(l); if(!d) return "";
+  return money(d) + (commIsPct(l.commission) ? ` (${Number(l.commission)}%)` : "");
+}
+function initial(a){ return (a||"?").trim().charAt(0).toUpperCase(); }
+function kb(n){ return n>=1048576 ? (n/1048576).toFixed(1)+" MB" : Math.round(n/1024)+" KB"; }
+function imgOrPlaceholder(url, addr){
+  if(url){ return `<img src="${url}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="ph" style="display:none">${initial(addr)}</span>`; }
+  return `<span class="ph">${initial(addr)}</span>`;
+}
+function priceLine(l){
+  if(l.status==="sold") return `${money(l.soldPrice||l.price)}<span class="tag">Sold</span>`;
+  if(l.status==="soon" && !l.price) return `Price upon request`;
+  return money(l.price);
+}
+function specs(l){
+  const p = [];
+  if(l.beds) p.push(l.beds+" bd");
+  if(l.baths) p.push(l.baths+" ba");
+  if(l.sqft) p.push(Number(l.sqft).toLocaleString("en-US")+" sqft");
+  return p.join("  \u00b7  ");
+}
+
+/* ---------- summary ---------- */
+function renderSummary(){
+  const counts = {soon:0,active:0,pending:0,sold:0};
+  LISTINGS.forEach(l => counts[l.status]++);
+  const colors = {soon:"var(--taupe)",active:"var(--green)",pending:"var(--gold-bright)",sold:"var(--gold-deep)"};
+  $("#summary").innerHTML = ORDER.map(s =>
+    `<div class="scard"><div class="n">${counts[s]}</div><div class="l"><span class="dot" style="background:${colors[s]}"></span>${STATUS[s].label}</div></div>`
+  ).join("");
+}
+
+/* ---------- chips ---------- */
+function renderChips(){
+  const items = [["all","All ("+LISTINGS.length+")"]].concat(ORDER.map(s => [s, STATUS[s].label]));
+  $("#chips").innerHTML = items.map(([k,lab]) =>
+    `<button class="chip ${activeFilter===k?'on':''}" onclick="setFilter('${k}')">${lab}</button>`
+  ).join("");
+}
+function setFilter(k){ activeFilter = k; render(); }
+
+/* ---------- list ---------- */
+function render(){
+  renderSummary(); renderChips();
+  const q = ($("#search").value||"").toLowerCase().trim();
+  let items = LISTINGS.slice();
+  if(activeFilter!=="all") items = items.filter(l => l.status===activeFilter);
+  if(q) items = items.filter(l => (l.address+" "+l.city).toLowerCase().includes(q));
+  items.sort((a,b) => (a.sortOrder - b.sortOrder));
+  const canReorder = activeFilter==="all" && !q;
+
+  if(!items.length){
+    $("#list").innerHTML = `<div class="empty"><h3>No listings here yet</h3><p>Nothing matches this view. Add a listing to get started.</p><button class="btn gold" onclick="openEditor()">+ New listing</button></div>`;
+    return;
+  }
+  $("#list").innerHTML = `<div class="rows">` + items.map((l, idx) => `
+    <div class="row ${l.published===false?'is-hidden':''}">
+      <div class="thumb">${imgOrPlaceholder(l.heroImage,l.address)}</div>
+      <div class="rmeta">
+        <div class="addr">${l.address||"Untitled listing"}${l.featured?'<span class="feat-tag">Featured</span>':''}${l.repairProgram?'<span class="rp-tag">Repair Program</span>':''}${l.published===false?'<span class="hidden-tag">Hidden</span>':''}</div>
+        <div class="city">${[l.city,l.state].filter(Boolean).join(", ")}</div>
+        <div class="price">${priceLine(l)}</div>
+        <div class="specs">${specs(l)}${(VIEWCOUNTS[l._key] ? `<span class="views" title="Page views, all time and last 7 days"> &middot; ${VIEWCOUNTS[l._key].total.toLocaleString("en-US")} views${VIEWCOUNTS[l._key].last7 ? ` (${VIEWCOUNTS[l._key].last7} this week)` : ``}</span>` : ``)}</div>
+      </div>
+      <div class="ractions">
+        ${canReorder ? `<div class="reorder">
+          <button onclick="moveListing('${l.id}',-1)" ${idx===0?'disabled':''} aria-label="Move up" title="Move up">&uarr;</button>
+          <button onclick="moveListing('${l.id}',1)" ${idx===items.length-1?'disabled':''} aria-label="Move down" title="Move down">&darr;</button>
+        </div>` : ``}
+        <button class="btn ghost sm star ${l.featured?'on':''}" onclick="quickFeature('${l.id}')" title="${l.featured?'Featured on the home page (tap to clear)':'Set as the featured listing'}" aria-label="Featured listing">${l.featured?'\u2605':'\u2606'}</button>
+        <span class="badge ${STATUS[l.status].cls}">${STATUS[l.status].label}</span>
+        <select class="statussel" aria-label="Change status" onchange="quickStatus('${l.id}', this.value)">
+          ${ORDER.map(s => `<option value="${s}" ${s===l.status?'selected':''}>${STATUS[s].label}</option>`).join("")}
+        </select>
+        <button class="btn ghost sm" onclick="quickPublish('${l.id}', ${l.published===false})">${l.published===false?'Show':'Hide'}</button>
+        <button class="btn ghost sm" onclick="openEditor('${l.id}')">Edit</button>
+      </div>
+    </div>`).join("") + `</div>`;
+}
+
+async function quickStatus(id, s){
+  const l = LISTINGS.find(x => x.id===id);
+  if(!l) return;
+  const prev = {status:l.status, statusLabel:l.statusLabel};
+  l.status = s; l.statusLabel = STATUS[s].label; render();
+  const { error } = await sb.from("listings").update({status:s, status_label:STATUS[s].label}).eq("id", id);
+  if(error){ l.status = prev.status; l.statusLabel = prev.statusLabel; render(); toast("Update failed: "+error.message); return; }
+  toast(`Moved <b>${l.address}</b> to ${STATUS[s].label}`);
+}
+
+async function quickPublish(id, show){
+  const l = LISTINGS.find(x => x.id===id);
+  if(!l) return;
+  const prev = l.published;
+  l.published = show; render();
+  const { error } = await sb.from("listings").update({published: show}).eq("id", id);
+  if(error){ l.published = prev; render(); toast("Update failed: "+error.message); return; }
+  toast(show ? `<b>${l.address}</b> is now visible on the site` : `<b>${l.address}</b> is now hidden from the site`);
+}
+
+async function moveListing(id, dir){
+  const ordered = LISTINGS.slice().sort((a,b) => a.sortOrder - b.sortOrder);
+  const i = ordered.findIndex(l => l.id===id);
+  const j = i + dir;
+  if(i<0 || j<0 || j>=ordered.length) return;
+  [ordered[i], ordered[j]] = [ordered[j], ordered[i]];
+  const changes = [];
+  ordered.forEach((l, idx) => { if(l.sortOrder !== idx){ l.sortOrder = idx; changes.push(l); } });
+  render();
+  try{
+    await Promise.all(changes.map(l => sb.from("listings").update({sort_order:l.sortOrder}).eq("id", l.id)));
+  }catch(e){
+    toast("Could not save the new order: " + (e.message||e));
+  }
+}
+
+async function quickFeature(id){
+  const l = LISTINGS.find(x => x.id===id);
+  if(!l) return;
+  const makeFeatured = !l.featured;
+  LISTINGS.forEach(x => x.featured = false);
+  l.featured = makeFeatured;
+  render();
+  try{
+    await sb.from("listings").update({featured:false}).eq("featured", true);
+    if(makeFeatured){
+      const { error } = await sb.from("listings").update({featured:true}).eq("id", id);
+      if(error) throw error;
+    }
+  }catch(e){
+    toast("Could not update the featured listing: " + (e.message||e));
+    return;
+  }
+  if(makeFeatured){
+    toast(l.published===false
+      ? `<b>${l.address}</b> is featured, but it is hidden so it will not show until you make it visible`
+      : `<b>${l.address}</b> is now the featured listing`);
+  } else {
+    toast("Featured listing cleared. The home page will show no featured listing.");
+  }
+}
+
+/* ---------- editor ---------- */
+function blank(){
+  return {id:null,status:"soon",statusLabel:"Coming Soon",title:"",community:"",address:"",city:"",state:"CA",zip:"",
+    price:null,soldPrice:null,beds:null,baths:null,sqft:null,yearBuilt:null,lotSqft:null,garage:"",
+    openHouse:"",tours:[],heroImage:"",floorPlans:[],gallery:[],highlights:[],description:[]};
+}
+function openEditor(id){
+  if(id){ const l = LISTINGS.find(x => x.id===id); draft = JSON.parse(JSON.stringify(l)); editingId = id; $("#edTitle").textContent = "Edit listing"; $("#edDelete").style.display = ""; }
+  else { draft = blank(); editingId = null; $("#edTitle").textContent = "New listing"; $("#edDelete").style.display = "none"; }
+  if(!draft.gallery) draft.gallery = [];
+  if(!draft.floorPlans) draft.floorPlans = [];
+  if(!draft.tours) draft.tours = [];
+  if(!draft._key) draft._key = "draft-" + Date.now();
+  // surface an existing hero image as the first gallery item so it can be managed
+  if(draft.heroImage && !draft.gallery.some(g => g.url===draft.heroImage)){
+    draft.gallery.unshift({url:draft.heroImage, size:0, origSize:0, existing:true});
+  }
+  buildForm();
+  $("#scrim").classList.add("open"); $("#editor").classList.add("open");
+}
+function closeEditor(){
+  const bd = $("#blogDrawer"); if(bd && bd.classList.contains("open")){ closeBlogDrawer(); return; }
+  $("#scrim").classList.remove("open");
+  $("#editor").classList.remove("open");
+  const ld = $("#leadDrawer"); if(ld) ld.classList.remove("open");
+}
+
+function buildForm(){
+  const d = draft;
+  $("#edBody").innerHTML = `
+    <div class="pv-wrap">
+      <div class="pv-label">Live card preview</div>
+      <div id="pv"></div>
+    </div>
+
+    <fieldset class="grp">
+      <legend>Status</legend>
+      <div class="seg" id="seg">
+        ${ORDER.map(s => `<button type="button" data-s="${s}" class="${s===d.status?'on':''}" onclick="setStatus('${s}')">${STATUS[s].label}</button>`).join("")}
+      </div>
+      <div class="fld" style="margin-top:12px"><label>Badge text (shown on the card)</label><input id="f_statusLabel" value="${esc(d.statusLabel)}" oninput="up('statusLabel',this.value)"></div>
+      <div class="fld" id="ohWrap" style="display:${d.status==='active'?'block':'none'}"><label>Open house</label><input value="${esc(d.openHouse)}" placeholder="Sunday 12 to 4pm" oninput="up('openHouse',this.value)"></div>
+      <label style="display:flex;align-items:center;gap:.6em;font-family:var(--body);font-size:.95rem;color:var(--ink);cursor:pointer"><input type="checkbox" style="width:auto" ${d.published!==false?'checked':''} onchange="up('published',this.checked)"> Visible on the website</label>
+      <label style="display:flex;align-items:center;gap:.6em;font-family:var(--body);font-size:.95rem;color:var(--ink);cursor:pointer;margin-top:.5em"><input type="checkbox" style="width:auto" ${d.repairProgram?'checked':''} onchange="up('repairProgram',this.checked)"> Sold with the Repair Before You Sell program</label>
+    </fieldset>
+
+    <fieldset class="grp">
+      <legend>Photo gallery</legend>
+      <div class="dropzone" id="dropzone" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="dzDrop(event)">
+        <p>Drag photos here, or <button type="button" class="linkbtn" onclick="document.getElementById('fileInput').click()">choose photos</button></p>
+        <p class="hint">Resized to 1600px wide and compressed automatically before upload</p>
+      </div>
+      <div class="gstats" id="gstats"></div>
+      <div class="ggrid" id="ggrid"></div>
+    </fieldset>
+
+    <fieldset class="grp">
+      <legend>Address and location</legend>
+      <div class="fld"><label>Street address</label><input value="${esc(d.address)}" oninput="up('address',this.value)"></div>
+      <div class="three">
+        <div class="fld"><label>City</label><input value="${esc(d.city)}" oninput="up('city',this.value)"></div>
+        <div class="fld"><label>State</label><input value="${esc(d.state)}" oninput="up('state',this.value)"></div>
+        <div class="fld"><label>Zip</label><input value="${esc(d.zip)}" oninput="up('zip',this.value)"></div>
+      </div>
+      <div class="fld"><label>Community (optional)</label><input value="${esc(d.community)}" placeholder="Argento at Orangecrest" oninput="up('community',this.value)"></div>
+    </fieldset>
+
+    <fieldset class="grp">
+      <legend>Price and specs</legend>
+      <div class="two">
+        <div class="fld"><label>List price</label><input type="number" value="${d.price??''}" oninput="upNum('price',this.value)"></div>
+        <div class="fld" id="spWrap" style="display:${d.status==='sold'?'block':'none'}"><label>Sold price</label><input type="number" value="${d.soldPrice??''}" oninput="upNum('soldPrice',this.value)"></div>
+      </div>
+      <div class="three">
+        <div class="fld"><label>Beds</label><input type="number" value="${d.beds??''}" oninput="upNum('beds',this.value)"></div>
+        <div class="fld"><label>Baths</label><input type="number" value="${d.baths??''}" oninput="upNum('baths',this.value)"></div>
+        <div class="fld"><label>Sq ft</label><input type="number" value="${d.sqft??''}" oninput="upNum('sqft',this.value)"></div>
+      </div>
+      <div class="three">
+        <div class="fld"><label>Year built</label><input type="number" value="${d.yearBuilt??''}" oninput="upNum('yearBuilt',this.value)"></div>
+        <div class="fld"><label>Lot sq ft</label><input type="number" value="${d.lotSqft??''}" oninput="upNum('lotSqft',this.value)"></div>
+        <div class="fld"><label>Garage</label><input value="${esc(d.garage)}" placeholder="2 car" oninput="up('garage',this.value)"></div>
+      </div>
+    </fieldset>
+
+    <fieldset class="grp">
+      <legend>Headline</legend>
+      <div class="fld"><label>Listing title</label><input value="${esc(d.title)}" placeholder="Single-Story Home with Designer Kitchen" oninput="up('title',this.value)"></div>
+    </fieldset>
+
+    <fieldset class="grp">
+      <legend>Highlights (bullet points)</legend>
+      <div id="hlList"></div>
+      <button type="button" class="addmore" onclick="addHighlight()">+ Add highlight</button>
+    </fieldset>
+
+    <fieldset class="grp">
+      <legend>Description sections</legend>
+      <div id="descList"></div>
+      <button type="button" class="addmore" onclick="addDesc()">+ Add section</button>
+    </fieldset>
+
+    <fieldset class="grp">
+      <legend>Floor plans</legend>
+      <p class="fp-hint">Add one image per story. A single-story home has one, a two-story has two, and so on.</p>
+      <div id="fpList"></div>
+      <button type="button" class="addmore" onclick="document.getElementById('fpInput').click()">+ Add floor plan</button>
+    </fieldset>
+
+    <fieldset class="grp">
+      <legend>3D tours</legend>
+      <p class="fp-hint">One Matterport tour per structure. Add another if the lot has a second home, ADU, or guest house.</p>
+      <div id="tourList"></div>
+      <button type="button" class="addmore" onclick="addTour()">+ Add tour</button>
+    </fieldset>
+  `;
+  renderHighlights(); renderDesc(); renderGallery(); renderFloorplans(); renderTours(); renderPreview();
+}
+
+function esc(s){ return (s==null?"":String(s)).replace(/"/g,'&quot;'); }
+function up(k,v){ draft[k]=v; renderPreview(); }
+function upNum(k,v){ draft[k] = v===""?null:Number(v); renderPreview(); }
+function setStatus(s){
+  draft.status = s; draft.statusLabel = STATUS[s].label;
+  $("#f_statusLabel").value = STATUS[s].label;
+  document.querySelectorAll("#seg button").forEach(b => b.classList.toggle("on", b.dataset.s===s));
+  $("#ohWrap").style.display = s==="active" ? "block" : "none";
+  $("#spWrap").style.display = s==="sold" ? "block" : "none";
+  renderPreview();
+}
+
+function renderHighlights(){
+  $("#hlList").innerHTML = draft.highlights.map((h,i) => `
+    <div class="rep-item">
+      <input value="${esc(h)}" oninput="draft.highlights[${i}]=this.value;renderPreview()">
+      <button type="button" class="del" onclick="draft.highlights.splice(${i},1);renderHighlights();renderPreview()" aria-label="Remove">&minus;</button>
+    </div>`).join("") || `<p style="color:var(--ink-soft);font-family:var(--util);font-size:.78rem">No highlights yet.</p>`;
+}
+function addHighlight(){ draft.highlights.push(""); renderHighlights(); }
+
+function renderDesc(){
+  $("#descList").innerHTML = draft.description.map((d,i) => `
+    <div class="descblk">
+      <button type="button" class="del" onclick="draft.description.splice(${i},1);renderDesc()" aria-label="Remove section">&times;</button>
+      <div class="fld"><label>Heading</label><input value="${esc(d.heading)}" oninput="draft.description[${i}].heading=this.value"></div>
+      <div class="fld" style="margin-bottom:0"><label>Body</label><textarea oninput="draft.description[${i}].body=this.value">${esc(d.body)}</textarea></div>
+    </div>`).join("") || `<p style="color:var(--ink-soft);font-family:var(--util);font-size:.78rem">No description sections yet.</p>`;
+}
+function addDesc(){ draft.description.push({heading:"",body:""}); renderDesc(); }
+
+/* ---------- gallery: client-side compression ---------- */
+function compress(file){
+  return new Promise(resolve => {
+    const src = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const maxW = 1600;
+      let w = img.naturalWidth, h = img.naturalHeight;
+      if(w > maxW){ h = Math.round(h * maxW / w); w = maxW; }
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h);
+      const finish = blob => resolve({
+        blob: blob || file,
+        size: blob ? blob.size : file.size,
+        origSize: file.size, name: file.name
+      });
+      c.toBlob(b => { if(b){ finish(b); } else { c.toBlob(b2 => finish(b2), "image/jpeg", 0.82); } }, "image/webp", 0.82);
+    };
+    img.onerror = () => resolve({blob:file, size:file.size, origSize:file.size, name:file.name});
+    img.src = src;
+  });
+}
+
+async function handleFiles(files){
+  const arr = [...files].filter(f => f.type.startsWith("image/"));
+  if(!arr.length) return;
+  if(!draft.gallery) draft.gallery = [];
+  const gs = document.getElementById("gstats");
+  if(gs) gs.innerHTML = `Uploading ${arr.length} photo${arr.length>1?'s':''}...`;
+  let added = 0;
+  for(const f of arr){
+    try{
+      const item = await compress(f);
+      const path = `${draft._key}/${crypto.randomUUID()}.webp`;
+      const { error } = await sbUpload(path, item.blob);
+      if(error) throw error;
+      const url = sbPublicUrl(path);
+      draft.gallery.push({url, path, size:item.size, origSize:item.origSize});
+      if(!draft.heroImage){ draft.heroImage = url; }
+      added++;
+      renderGallery(); renderPreview();
+    }catch(e){
+      toast("Upload failed: " + (e.message || e));
+    }
+  }
+  document.getElementById("fileInput").value = "";
+  renderGallery();
+  if(added) toast(`Added ${added} photo${added>1?'s':''}`);
+}
+function dzDrop(e){
+  e.preventDefault();
+  document.getElementById("dropzone").classList.remove("over");
+  if(e.dataTransfer.files && e.dataTransfer.files.length){ handleFiles(e.dataTransfer.files); }
+}
+
+function renderGallery(){
+  const g = draft.gallery || [];
+  const stats = document.getElementById("gstats");
+  if(stats){
+    let line = `${g.length} photo${g.length!==1?'s':''}`;
+    const fresh = g.filter(x => x.origSize > 0);
+    if(fresh.length){
+      const orig = fresh.reduce((s,x)=>s+x.origSize,0);
+      const comp = fresh.reduce((s,x)=>s+x.size,0);
+      const pct = orig ? Math.round((1 - comp/orig)*100) : 0;
+      line += ` &middot; uploaded <b>${kb(comp)}</b> (was ${kb(orig)}, ${pct}% smaller)`;
+    }
+    stats.innerHTML = g.length ? line : "";
+  }
+  const grid = document.getElementById("ggrid");
+  if(!grid) return;
+  grid.innerHTML = g.map((x,i) => `
+    <div class="gitem ${draft.heroImage===x.url?'hero':''}" draggable="true" data-i="${i}"
+         ondragstart="dragStart(${i})" ondragover="event.preventDefault()" ondrop="dropAt(${i})">
+      <img src="${x.url}" alt="">
+      ${draft.heroImage===x.url?'<span class="herostar">Hero</span>':''}
+      <div class="gctrls">
+        <button type="button" title="Move left" onclick="moveImg(${i},-1)">&lsaquo;</button>
+        <button type="button" title="Set as hero" onclick="setHero(${i})">&#9733;</button>
+        <button type="button" title="Remove" onclick="removeImg(${i})">&times;</button>
+        <button type="button" title="Move right" onclick="moveImg(${i},1)">&rsaquo;</button>
+      </div>
+    </div>`).join("");
+}
+function setHero(i){ draft.heroImage = draft.gallery[i].url; renderGallery(); renderPreview(); }
+function removeImg(i){
+  const wasHero = draft.gallery[i].url === draft.heroImage;
+  draft.gallery.splice(i,1);
+  if(wasHero){ draft.heroImage = draft.gallery[0] ? draft.gallery[0].url : ""; }
+  renderGallery(); renderPreview();
+}
+function moveImg(i,d){
+  const j = i+d;
+  if(j<0 || j>=draft.gallery.length) return;
+  const a = draft.gallery;
+  [a[i],a[j]] = [a[j],a[i]];
+  renderGallery();
+}
+let dragI = null;
+function dragStart(i){ dragI = i; }
+function dropAt(i){
+  if(dragI===null || dragI===i) return;
+  const a = draft.gallery;
+  const [m] = a.splice(dragI,1);
+  a.splice(i,0,m);
+  dragI = null;
+  renderGallery();
+}
+
+/* floor plans (one per story) */
+function ordinalFloor(n){
+  const names = ["First","Second","Third","Fourth","Fifth","Sixth"];
+  return (names[n] || (n+1)+"th") + " floor";
+}
+async function handleFloorplans(files){
+  const arr = [...files].filter(f => f.type.startsWith("image/"));
+  if(!arr.length) return;
+  if(!draft.floorPlans) draft.floorPlans = [];
+  let added = 0;
+  for(const f of arr){
+    try{
+      const item = await compress(f);
+      const path = `${draft._key}/floorplan-${crypto.randomUUID()}.webp`;
+      const { error } = await sbUpload(path, item.blob);
+      if(error) throw error;
+      const url = sbPublicUrl(path);
+      draft.floorPlans.push({url, path, size:item.size, origSize:item.origSize, label:ordinalFloor(draft.floorPlans.length)});
+      added++;
+      renderFloorplans();
+    }catch(e){
+      toast("Upload failed: " + (e.message || e));
+    }
+  }
+  document.getElementById("fpInput").value = "";
+  if(added) toast(`Added ${added} floor plan${added>1?'s':''}`);
+}
+function renderFloorplans(){
+  const wrap = document.getElementById("fpList");
+  if(!wrap) return;
+  const fp = draft.floorPlans || [];
+  if(!fp.length){ wrap.innerHTML = `<p style="color:var(--ink-soft);font-family:var(--util);font-size:.78rem">No floor plans yet.</p>`; return; }
+  wrap.innerHTML = fp.map((x,i) => `
+    <div class="fp-item">
+      <img src="${x.url}" alt="">
+      <div class="fp-meta">
+        <input class="fp-label" value="${esc(x.label||'')}" placeholder="First floor" oninput="draft.floorPlans[${i}].label=this.value">
+        <div class="fp-size">${kb(x.size)}${x.origSize>0?` (was ${kb(x.origSize)})`:''}</div>
+      </div>
+      <div class="fp-ctrls">
+        <button type="button" title="Move up" onclick="moveFp(${i},-1)">&uarr;</button>
+        <button type="button" title="Move down" onclick="moveFp(${i},1)">&darr;</button>
+        <button type="button" class="rm" title="Remove" onclick="removeFp(${i})">&times;</button>
+      </div>
+    </div>`).join("");
+}
+function moveFp(i,d){
+  const j = i+d, a = draft.floorPlans;
+  if(j<0 || j>=a.length) return;
+  [a[i],a[j]] = [a[j],a[i]];
+  renderFloorplans();
+}
+function removeFp(i){ draft.floorPlans.splice(i,1); renderFloorplans(); }
+
+/* 3D tours (one per structure on the lot) */
+function ordinalHome(n){
+  if(n===0) return "Main home";
+  const names = ["","Second","Third","Fourth","Fifth","Sixth"];
+  return (names[n] || (n+1)+"th") + " home";
+}
+function renderTours(){
+  const wrap = document.getElementById("tourList");
+  if(!wrap) return;
+  const t = draft.tours || [];
+  if(!t.length){ wrap.innerHTML = `<p style="color:var(--ink-soft);font-family:var(--util);font-size:.78rem">No tours yet.</p>`; return; }
+  wrap.innerHTML = t.map((x,i) => `
+    <div class="tour-item">
+      <div class="tour-fields">
+        <input class="tour-label" value="${esc(x.label||'')}" placeholder="Main home" oninput="draft.tours[${i}].label=this.value">
+        <input class="tour-url" value="${esc(x.url||'')}" placeholder="https://my.matterport.com/show/?m=..." oninput="draft.tours[${i}].url=this.value">
+      </div>
+      <div class="tour-ctrls">
+        <button type="button" title="Move up" onclick="moveTour(${i},-1)">&uarr;</button>
+        <button type="button" title="Move down" onclick="moveTour(${i},1)">&darr;</button>
+        <button type="button" class="rm" title="Remove" onclick="removeTour(${i})">&times;</button>
+      </div>
+    </div>`).join("");
+}
+function addTour(){
+  if(!draft.tours) draft.tours = [];
+  draft.tours.push({url:"", label:ordinalHome(draft.tours.length)});
+  renderTours();
+}
+function moveTour(i,d){
+  const j = i+d, a = draft.tours;
+  if(j<0 || j>=a.length) return;
+  [a[i],a[j]] = [a[j],a[i]];
+  renderTours();
+}
+function removeTour(i){ draft.tours.splice(i,1); renderTours(); }
+
+function renderPreview(){
+  const l = draft;
+  $("#pv").innerHTML = `
+    <div class="pvcard">
+      <div class="img">${imgOrPlaceholder(l.heroImage,l.address)}<span class="badge ${STATUS[l.status].cls}">${esc(l.statusLabel)||STATUS[l.status].label}</span></div>
+      <div class="pbody">
+        <div class="pprice">${priceLine(l)}</div>
+        <div class="paddr">${l.address||"Street address"}</div>
+        <div class="pcity">${[l.city,l.state].filter(Boolean).join(", ")||"City, State"}</div>
+        <div class="pstats">${specs(l)||"Beds  \u00b7  Baths  \u00b7  Sq ft"}</div>
+      </div>
+    </div>`;
+}
+
+/* ---------- save / delete ---------- */
+async function saveListing(){
+  if(!draft.address.trim()){ toast("Add a street address before saving"); return; }
+  const btn = document.querySelector(".ed-foot .btn.gold");
+  if(btn) btn.disabled = true;
+  try{
+    const payload = toRow(draft);
+    if(editingId){
+      const { error } = await sb.from("listings").update(payload).eq("id", editingId);
+      if(error) throw error;
+      toast(`Saved <b>${draft.address}</b>`);
+    } else {
+      payload.slug = await uniqueSlug(slugify(draft.address));
+      const { error } = await sb.from("listings").insert(payload);
+      if(error) throw error;
+      toast(`Added <b>${draft.address}</b>`);
+    }
+    closeEditor();
+    await loadListings();
+  }catch(e){
+    toast("Save failed: " + (e.message || e));
+  }finally{
+    if(btn) btn.disabled = false;
+  }
+}
+async function deleteCurrent(){
+  if(!editingId) return;
+  const l = LISTINGS.find(x => x.id===editingId);
+  if(!confirm(`Delete ${l.address}? This cannot be undone.`)) return;
+  try{
+    const { error } = await sb.from("listings").delete().eq("id", editingId);
+    if(error) throw error;
+    closeEditor();
+    await loadListings();
+    toast("Listing deleted");
+  }catch(e){
+    toast("Delete failed: " + (e.message || e));
+  }
+}
+
+/* ================= LEADS (website form results) ================= */
+const SOURCE = {
+  open_house:{label:"Open House", cls:"oh"},
+  contact:{label:"Contact", cls:"ct"},
+  valuation:{label:"Valuation", cls:"vl"},
+  yard_sign:{label:"Yard Sign", cls:"ys"},
+  repair_checklist:{label:"Repair Checklist", cls:"rc"},
+  home_staging_guide:{label:"Staging Guide", cls:"rc"},
+  referral:{label:"Referral", cls:"rf"},
+  instagram:{label:"Instagram", cls:"ig"},
+  facebook:{label:"Facebook", cls:"fb"},
+  zillow:{label:"Zillow", cls:"zl"},
+  phone_call:{label:"Phone Call", cls:"pc"},
+  other:{label:"Other", cls:"ot"}
+};
+const SORDER = ["open_house","contact","valuation","yard_sign","repair_checklist","home_staging_guide","referral","instagram","facebook","zillow","phone_call","other"];
+
+/* sample leads (stand-ins for real form submissions) */
+let LEADS = [];
+let currentView = "leads";
+let currentLead = null;
+let leadFilter = "all";
+
+function dateFmt(iso){
+  const d = new Date(iso);
+  return d.toLocaleDateString("en-US",{month:"short",day:"numeric"}) + ", " +
+         d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+}
+function updateLeadCount(){
+  const n = LEADS.filter(l => l.status==="new").length;
+  const el = $("#leadCount");
+  if(el){ el.textContent = n; el.style.display = n ? "" : "none"; }
+}
+function setView(v){
+  currentView = v;
+  const views = {listings:"listingsView", leads:"leadsView", reviews:"reviewsView", pipeline:"pipelineView", followups:"followupsView", analytics:"analyticsView", blog:"blogView"};
+  Object.entries(views).forEach(([k, id]) => { $("#"+id).style.display = v===k ? "block" : "none"; });
+  const navs = {listings:"navListings", leads:"navLeads", reviews:"navReviews", pipeline:"navPipeline", followups:"navFollowups", analytics:"navAnalytics", blog:"navBlog"};
+  Object.entries(navs).forEach(([k, id]) => { $("#"+id).classList.toggle("on", v===k); });
+  closeEditor(); closeReviewDrawer(); closeTplDrawer(); closeAddLeadDrawer(); closeBlogDrawer();
+  if(v==="leads") renderLeads();
+  if(v==="reviews") renderReviews();
+  if(v==="pipeline") renderPipeline();
+  if(v==="followups") renderFollowups();
+  if(v==="analytics") renderAnalytics();
+  if(v==="blog") renderBlog();
+}
+const LEAD_PREVIEW = 8;
+let leadShowAll = false;
+function setLeadFilter(k){ leadFilter = k; renderLeads(); }
+const LTYPES = [["seller","Seller"],["buyer","Buyer"],["both","Buyer + Seller"]];
+function typeLabel(t){ const f = LTYPES.find(x => x[0]===t); return f ? f[1] : ""; }
+function typeTag(l, showNone){
+  if(l.leadType) return `<span class="ltag ${l.leadType}">${typeLabel(l.leadType)}</span>`;
+  return showNone ? `<span class="ltag none">Buyer or seller?</span>` : "";
+}
+let leadTypeFilter = "all";
+function setLeadTypeFilter(v){ leadTypeFilter = v; renderLeads(); }
+function matchType(l, f){
+  if(f==="all") return true;
+  if(f==="none") return !l.leadType;
+  return l.leadType===f || l.leadType==="both";
+}
+function renderTypeSel(){
+  const el = $("#leadTypeSel"); if(!el) return;
+  const n = f => LEADS.filter(l => matchType(l, f)).length;
+  const opts = [["all","Buyers and sellers"],["seller","Sellers ("+n("seller")+")"],["buyer","Buyers ("+n("buyer")+")"],["none","Not tagged ("+n("none")+")"]];
+  el.innerHTML = opts.map(([k,lab]) => `<option value="${k}" ${leadTypeFilter===k?'selected':''}>${lab}</option>`).join("");
+}
+async function setLeadType(id, t){
+  const l = LEADS.find(x => x.id===id); if(!l) return;
+  const prev = l.leadType;
+  if(prev===t) return;
+  l.leadType = t;
+  renderLeads(); if(currentView==="pipeline") renderPipeline(); if(currentLead===id) buildLead();
+  const { error } = await sb.from("leads").update({lead_type: t || null}).eq("id", id);
+  if(error){ l.leadType = prev; renderLeads(); if(currentView==="pipeline") renderPipeline(); if(currentLead===id) buildLead(); toast("Update failed: "+error.message); return; }
+  toast(`<b>${esc(l.name||"Lead")}</b> marked ${t ? typeLabel(t).toLowerCase() : "not tagged"}`);
+}
+function toggleLeadShowAll(){ leadShowAll = !leadShowAll; renderLeads(); }
+
+function commBanner(){
+  const closed = LEADS.filter(l => l.stage==="closed");
+  const earned = closed.reduce((s,l) => s + commDollars(l), 0);
+  const pending = LEADS.filter(l => l.stage==="appointment" || l.stage==="listed").reduce((s,l) => s + commDollars(l), 0);
+  const missing = closed.filter(l => !commDollars(l));
+  return `<div class="lc-main"><div class="lc-n">${money(earned)||"$0"}</div><div class="lc-l">Commission closed</div></div>` +
+    `<div class="lc-side"><div class="lc-n2">${money(pending)||"$0"}</div><div class="lc-l">Pending (appointments and listings)</div></div>` +
+    (missing.length ? `<button class="lc-miss" onclick="openLead('${missing[0].id}')">${missing.length===1?'1 closed deal has':missing.length+' closed deals have'} no commission yet. Add it</button>` : "");
+}
+function renderLeadSummary(){
+  const now = Date.now(), DAY = 864e5;
+  const isNew = l => l.stage==="new";
+  const week = LEADS.filter(l => now - new Date(l.created) < 7*DAY).length;
+  const month = LEADS.filter(l => now - new Date(l.created) < 30*DAY).length;
+  const nNew = LEADS.filter(isNew).length;
+  $("#leadComm").innerHTML = commBanner();
+  $("#leadSummary").innerHTML =
+    `<span><b>${LEADS.length}</b>Total</span>` +
+    `<span class="${nNew?'hl':''}"><b>${nNew}</b>New</span>` +
+    `<span><b>${week}</b>This week</span>` +
+    `<span><b>${month}</b>Last 30 days</span>`;
+}
+function renderLeadChips(){
+  const counts = {}; LEADS.forEach(l => { counts[l.source] = (counts[l.source]||0) + 1; });
+  const items = [["all","All",LEADS.length]].concat(
+    SORDER.filter(s => counts[s]).map(s => [s, SOURCE[s].label, counts[s]]));
+  $("#leadChips").innerHTML = items.map(([k,lab,n]) =>
+    `<button class="chip ${leadFilter===k?'on':''}" onclick="setLeadFilter('${k}')">${lab}<span class="n">${n}</span></button>`
+  ).join("");
+}
+function leadSnippet(l){
+  const d = l.details||{};
+  if(l.source==="open_house") return [d.looking, d.financing].filter(Boolean).join("  \u00b7  ");
+  if(l.source==="valuation")  return [d.address, d.timeframe].filter(Boolean).join("  \u00b7  ");
+  if(l.source==="contact")    return [d.topic, (d.message||"").slice(0,56)].filter(Boolean).join("  \u00b7  ");
+  if(l.source==="yard_sign")  return [d.address, d.interest].filter(Boolean).join("  \u00b7  ");
+  return "";
+}
+function renderLeads(){
+  renderLeadSummary(); renderLeadChips(); renderTypeSel(); updateLeadCount();
+  const q = ($("#leadSearch").value||"").toLowerCase().trim();
+  let items = LEADS.slice();
+  if(leadFilter!=="all") items = items.filter(l => l.source===leadFilter);
+  if(leadTypeFilter!=="all") items = items.filter(l => matchType(l, leadTypeFilter));
+  if(q) items = items.filter(l => (l.name+" "+l.email).toLowerCase().includes(q));
+  items.sort((a,b) => new Date(b.created) - new Date(a.created));
+  const more = $("#leadMore");
+  if(!items.length){
+    $("#leadList").innerHTML = `<div class="empty"><h3>No leads here yet</h3><p>Nothing matches this view.</p></div>`;
+    more.innerHTML = "";
+    return;
+  }
+  const total = items.length;
+  const unfiltered = leadFilter==="all" && leadTypeFilter==="all" && !q;
+  const limited = !leadShowAll && unfiltered && total > LEAD_PREVIEW;
+  if(limited) items = items.slice(0, LEAD_PREVIEW);
+  more.innerHTML = limited
+    ? `<button class="btn ghost sm" onclick="toggleLeadShowAll()">Show all ${total} leads</button>`
+    : (leadShowAll && unfiltered && total > LEAD_PREVIEW ? `<button class="btn ghost sm" onclick="toggleLeadShowAll()">Show newest ${LEAD_PREVIEW} only</button>` : "");
+  $("#leadList").innerHTML = `<div class="rows">` + items.map(l => `
+    <div class="lead-row ${l.stage==='new'?'is-new':''}" onclick="openLead('${l.id}')">
+      <div class="lead-main">
+        <div class="lead-name">${esc(l.name)}${l.stage==='new'?'<span class="newdot" title="New"></span>':''}</div>
+        <div class="lead-contact">${esc(l.email)}${l.phone?'  \u00b7  '+esc(l.phone):''}</div>
+        <div class="lead-snip">${esc(leadSnippet(l))}</div>
+      </div>
+      <div class="lead-side">
+        ${typeTag(l, true)}
+        <span class="badge ${(SOURCE[l.source]||SOURCE.other).cls}">${SOURCE[l.source]?SOURCE[l.source].label:l.source}</span>
+        <div class="lead-date">${dateFmt(l.created)}</div>
+        <select class="stage-sel s-${l.stage}" onclick="event.stopPropagation()" onchange="setLeadStage('${l.id}', this.value)">${STAGES.map(x=>`<option value="${x[0]}" ${l.stage===x[0]?'selected':''}>${x[1]}</option>`).join("")}</select>
+      </div>
+    </div>`).join("") + `</div>`;
+}
+async function toggleLeadStatus(id){
+  const l = LEADS.find(x => x.id===id);
+  if(!l) return;
+  const ns = l.status==="new" ? "contacted" : "new";
+  l.status = ns; renderLeads(); if(currentLead===id) buildLead();
+  const { error } = await sb.from("leads").update({status:ns}).eq("id", id);
+  if(error){
+    l.status = ns==="contacted" ? "new" : "contacted";
+    renderLeads(); if(currentLead===id) buildLead();
+    toast("Update failed: " + error.message); return;
+  }
+  toast(`${l.name} marked ${ns}`);
+}
+
+const LEAD_FIELDS = {
+  open_house:[["agent","Working with an agent"],["looking","Looking to"],["financing","Financing"],["heard","Heard about it"],["help","How we can help"]],
+  contact:[["topic","Topic"],["message","Message"]],
+  valuation:[["timeframe","Timeframe"],["address","Property address"],["beds","Beds"],["baths","Baths"],["sqft","Sq ft"],["message","Notes"]],
+  yard_sign:[["interest","Interested in"],["address","Property"],["message","Message"]],
+  repair_checklist:[["timeline","Selling timeline"],["download","Downloaded"],["page","From page"]],
+  home_staging_guide:[["download","Downloaded"],["page","From page"]]
+};
+function openLead(id){
+  currentLead = id;
+  resetDeleteBtn();
+  const bb = $("#leadBlockBtn");
+  if(bb){ bb.classList.remove("armed"); bb.textContent = "Block sender"; clearTimeout(blockArmT); }
+  buildLead();
+  $("#scrim").classList.add("open");
+  $("#leadDrawer").classList.add("open");
+}
+function buildLead(){
+  const l = LEADS.find(x => x.id===currentLead);
+  if(!l) return;
+  $("#leadTitle").textContent = l.name;
+  const d = l.details||{};
+  const extra = (LEAD_FIELDS[l.source]||[])
+    .filter(([k]) => d[k]!==undefined && d[k]!=="" && d[k]!==null)
+    .map(([k,lab]) => `<div class="lead-field"><div class="k">${lab}</div><div class="v">${esc(String(d[k]))}</div></div>`).join("");
+  const tel = (l.phone||"").replace(/[^0-9+]/g,"");
+  $("#leadBody").innerHTML = `
+    <div class="lead-detail">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+        <span class="badge ${(SOURCE[l.source]||SOURCE.other).cls}">${SOURCE[l.source]?SOURCE[l.source].label:l.source}</span>
+        <span style="font-family:var(--util);font-size:.72rem;letter-spacing:.04em;color:var(--taupe)">${l.status==='new'?'New':'Contacted'} \u00b7 ${dateFmt(l.created)}</span>
+      </div>
+      <div class="lead-type" style="margin:-4px 0 16px">
+        <div class="k" style="font-family:var(--util);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:7px">Buyer or seller</div>
+        <div class="type-seg">${LTYPES.concat([["","Not set"]]).map(([k,lab]) => `<button type="button" class="${k||'none'} ${(l.leadType||'')===k?'on':''}" onclick="setLeadType('${l.id}','${k}')">${lab}</button>`).join("")}</div>
+      </div>
+      <div class="lead-actions">
+        ${l.phone?`<a class="btn ghost sm" href="tel:${tel}">Call</a>`:''}
+        ${l.email?`<a class="btn ghost sm" href="mailto:${esc(l.email)}">Email</a>`:''}
+      </div>
+      <div id="leadContactView">
+        <div class="lead-field"><div class="k">Name</div><div class="v">${esc(l.name)}</div></div>
+        <div class="lead-field"><div class="k">Email</div><div class="v">${esc(l.email||'')}</div></div>
+        <div class="lead-field"><div class="k">Phone</div><div class="v">${esc(l.phone||'')}</div></div>
+        <button class="btn ghost sm" style="margin-top:6px" onclick="editLeadContact()">Edit contact info</button>
+      </div>
+      <div id="leadContactEdit" style="display:none">
+        <div class="fld"><label>Name</label><input id="lc_name" type="text" value="${esc(l.name)}"></div>
+        <div class="fld"><label>Email</label><input id="lc_email" type="email" value="${esc(l.email||'')}"></div>
+        <div class="fld"><label>Phone</label><input id="lc_phone" type="tel" value="${esc(l.phone||'')}"></div>
+        <div style="display:flex;gap:10px;margin-top:4px">
+          <button class="btn gold sm" onclick="saveLeadContact()">Save changes</button>
+          <button class="btn ghost sm" onclick="buildLead()">Cancel</button>
+        </div>
+      </div>
+      ${extra}
+      <div class="lead-won">
+        <div class="k" style="font-family:var(--util);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:${l.stage==='closed'?'var(--green)':'var(--ink-soft)'};margin:18px 0 6px">${l.stage==='closed'?'Closed deal':'Deal value'}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 14px">
+          <div class="fld"><label>Home price${l.stage==='closed'?'':' (estimate is fine)'}</label><input id="won_price" type="number" min="0" step="1000" value="${l.salePrice??''}" oninput="wonCalc()"></div>
+          <div class="fld"><label>Your commission ($ amount, or % like 2.5)</label><input id="won_comm" type="number" min="0" step="any" value="${l.commission??''}" oninput="wonCalc()"></div>
+        </div>
+        <div class="won-calc" id="wonCalc">${commLabel(l)?'= '+commLabel(l):''}</div>
+        <button class="btn gold sm" onclick="saveWonDetails()">Save deal value</button>
+      </div>
+      <div class="lead-followups">
+        <div class="k" style="font-family:var(--util);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin:18px 0 6px">Email follow-ups</div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <span style="font-size:.95rem;color:${l.followupsPaused?'var(--ink-soft)':'var(--green)'}">${l.followupsPaused?'Paused':(l.stage==='new'||l.stage==='contacted')?'Active':'Idle (runs only while a lead is New or Contacted)'}</span>
+          <button class="btn ghost sm" onclick="toggleFollowups('${l.id}')">${l.followupsPaused?'Resume':'Pause'}</button>
+        </div>
+        ${l.email?'':'<div style="font-family:var(--util);font-size:.66rem;color:#b9442f;margin-top:6px">This lead has no email address, so nothing will send.</div>'}
+      </div>
+      <div class="lead-notes">
+        <div class="k" style="font-family:var(--util);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin:18px 0 6px">Your notes${l.notesUpdated?` <span style="color:var(--taupe);letter-spacing:.08em"> · saved ${dateFmt(l.notesUpdated)}</span>`:''}</div>
+        <textarea id="leadNotes" rows="5" placeholder="Notes from your conversation, follow-ups, anything worth remembering.">${esc(l.notes||"")}</textarea>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:8px">
+          <button class="btn gold sm" onclick="saveLeadNotes()">Save notes</button>
+          <span id="notesSaved" style="font-family:var(--util);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--green);opacity:0;transition:opacity .3s">Saved</span>
+        </div>
+      </div>
+    </div>`;
+  const btn = $("#leadStatusBtn");
+  const ssel = $("#leadStageSel");
+  if(ssel) ssel.innerHTML = STAGES.map(x=>`<option value="${x[0]}" ${l.stage===x[0]?'selected':''}>${x[1]}</option>`).join("");
+}
+async function setLeadStage(id, stage){
+  const l = LEADS.find(x => x.id===id); if(!l) return;
+  const prev = l.stage;
+  l.stage = stage;
+  const status = (stage==="new") ? "new" : "contacted";
+  renderLeads(); if(currentView==="pipeline") renderPipeline(); if(currentLead===id) buildLead();
+  const { error } = await sb.from("leads").update({stage:stage, status:status}).eq("id", id);
+  if(error){ l.stage = prev; renderLeads(); if(currentView==="pipeline") renderPipeline(); toast("Update failed: "+error.message); return; }
+  toast(`<b>${l.name||"Lead"}</b> moved to ${stageLabel(stage)}`);
+}
+function openAddLead(){
+  $("#al_source").value = "referral"; $("#al_type").value = "";
+  $("#al_name").value = ""; $("#al_email").value = ""; $("#al_phone").value = ""; $("#al_notes").value = "";
+  $("#addDrawer").classList.add("open"); $("#scrim").classList.add("show");
+  $("#al_name").focus();
+}
+function closeAddLeadDrawer(){
+  const d = $("#addDrawer"); if(!d) return;
+  d.classList.remove("open");
+  if(!$("#editor").classList.contains("open") && !$("#leadDrawer").classList.contains("open") && !$("#rvDrawer").classList.contains("open") && !$("#tplDrawer").classList.contains("open")) $("#scrim").classList.remove("show");
+}
+async function saveNewLead(){
+  const name = $("#al_name").value.trim();
+  const email = $("#al_email").value.trim();
+  const phone = $("#al_phone").value.trim();
+  const notes = $("#al_notes").value.trim();
+  if(!name){ toast("The lead needs at least a name."); return; }
+  const payload = {
+    source: $("#al_source").value,
+    lead_type: $("#al_type").value || null,
+    name: name,
+    email: email || null,
+    phone: phone || null,
+    details: {},
+    notes: notes || null,
+    notes_updated_at: notes ? new Date().toISOString() : null
+  };
+  const { error } = await sb.from("leads").insert(payload);
+  if(error){ toast("Could not add the lead: "+error.message); return; }
+  closeAddLeadDrawer();
+  await loadLeads();
+  renderLeads(); renderLeadSummary();
+  toast(`<b>${esc(name)}</b> added to your leads`);
+}
+
+let BLOCKED = [];
+async function loadBlocked(){
+  const { data, error } = await sb.from("blocked_contacts").select("*").order("created_at",{ascending:false});
+  if(error) return;
+  BLOCKED = data || [];
+  renderBlocked();
+}
+function renderBlocked(){
+  const panel = $("#blockedPanel"); if(!panel) return;
+  if(!BLOCKED.length){ panel.style.display = "none"; return; }
+  panel.style.display = "block";
+  $("#blockedList").innerHTML = `<div class="rows">` + BLOCKED.map(b => `
+    <div class="row is-hidden">
+      <div class="rmeta"><div class="addr">${esc(b.email||"")}${b.email&&b.phone?" \u00b7 ":""}${esc(b.phone||"")}</div>
+      <div class="specs">${esc(b.note||"")} \u00b7 blocked ${dateFmt(b.created_at)}</div></div>
+      <div class="ractions"><button class="btn ghost sm" onclick="unblockSender('${b.id}')">Unblock</button></div>
+    </div>`).join("") + `</div>`;
+}
+let blockArmT = null;
+async function blockCurrentSender(){
+  if(!currentLead) return;
+  const l = LEADS.find(x => x.id===currentLead); if(!l) return;
+  if(!l.email && !l.phone){ toast("This lead has no email or phone to block."); return; }
+  const b = $("#leadBlockBtn");
+  if(!b.classList.contains("armed")){
+    b.classList.add("armed"); b.textContent = "Tap again to block";
+    clearTimeout(blockArmT); blockArmT = setTimeout(() => { b.classList.remove("armed"); b.textContent = "Block sender"; }, 4000);
+    return;
+  }
+  clearTimeout(blockArmT); b.classList.remove("armed"); b.textContent = "Block sender";
+  const { error } = await sb.from("blocked_contacts").insert({email: l.email||null, phone: l.phone||null, note: "Blocked from lead: "+(l.name||"unnamed")});
+  if(error){ toast("Could not block: "+error.message); return; }
+  await loadBlocked();
+  toast(`<b>${esc(l.email||l.phone)}</b> is now blocked. Their future submissions will be silently discarded. You can still delete this lead.`);
+}
+async function unblockSender(id){
+  const { error } = await sb.from("blocked_contacts").delete().eq("id", id);
+  if(error){ toast("Could not unblock: "+error.message); return; }
+  await loadBlocked();
+  toast("Sender unblocked.");
+}
+
+function wonCalc(){
+  const el = $("#wonCalc"); if(!el) return;
+  const p = Number($("#won_price").value)||0, c = Number($("#won_comm").value)||0;
+  if(!c){ el.textContent = ""; return; }
+  if(commIsPct(c)) el.textContent = p ? `= ${money(Math.round(p*c/100))} (${c}% of ${money(p)})` : `${c}% of the home price. Add the price to see dollars.`;
+  else el.textContent = `= ${money(c)}`;
+}
+async function saveWonDetails(){
+  if(!currentLead) return;
+  const l = LEADS.find(x => x.id===currentLead); if(!l) return;
+  const p = $("#won_price").value === "" ? null : Number($("#won_price").value);
+  const c = $("#won_comm").value === "" ? null : Number($("#won_comm").value);
+  const { error } = await sb.from("leads").update({sale_price:p, commission:c}).eq("id", currentLead);
+  if(error){ toast("Could not save: "+error.message); return; }
+  l.salePrice = p; l.commission = c;
+  toast(`Deal saved${p?": "+money(p):""}${commDollars(l)?" \u00b7 "+money(commDollars(l))+" commission":""}`);
+  if(currentView==="leads") renderLeads();
+  if(currentView==="pipeline") renderPipeline();
+  if(currentView==="analytics") renderAnalytics();
+}
+async function toggleFollowups(id){
+  const l = LEADS.find(x => x.id===id); if(!l) return;
+  const on = !l.followupsPaused;
+  l.followupsPaused = on;
+  if(currentLead===id) buildLead();
+  const { error } = await sb.from("leads").update({followups_paused:on}).eq("id", id);
+  if(error){ l.followupsPaused = !on; if(currentLead===id) buildLead(); toast("Update failed: "+error.message); return; }
+  toast(on ? "Follow-ups paused for this lead" : "Follow-ups resumed");
+}
+
+function toggleCurrentLeadStatus(){ if(currentLead) toggleLeadStatus(currentLead); }
+
+function editLeadContact(){
+  $("#leadContactView").style.display = "none";
+  $("#leadContactEdit").style.display = "block";
+  $("#lc_name").focus();
+}
+async function saveLeadContact(){
+  if(!currentLead) return;
+  const l = LEADS.find(x => x.id===currentLead);
+  if(!l) return;
+  const name = $("#lc_name").value.trim();
+  const email = $("#lc_email").value.trim();
+  const phone = $("#lc_phone").value.trim();
+  if(!name){ toast("The lead needs a name."); return; }
+  const { error } = await sb.from("leads").update({name:name, email:email||null, phone:phone||null}).eq("id", currentLead);
+  if(error){ toast("Could not save: "+error.message); return; }
+  l.name = name; l.email = email; l.phone = phone;
+  buildLead(); renderLeads();
+  toast(`Updated contact info for <b>${name}</b>`);
+}
+
+async function saveLeadNotes(){
+  if(!currentLead) return;
+  const l = LEADS.find(x => x.id===currentLead);
+  if(!l) return;
+  const val = ($("#leadNotes").value || "").trim();
+  const stamp = val ? new Date().toISOString() : null;
+  const { error } = await sb.from("leads").update({notes: val || null, notes_updated_at: stamp}).eq("id", currentLead);
+  if(error){ toast("Could not save notes: "+error.message); return; }
+  l.notes = val; l.notesUpdated = stamp;
+  buildLead();
+  const ok = $("#notesSaved");
+  if(ok){ ok.style.opacity = 1; setTimeout(() => { ok.style.opacity = 0; }, 1800); }
+}
+
+let deleteArmT = null;
+function resetDeleteBtn(){
+  const b = $("#leadDeleteBtn");
+  if(!b) return;
+  b.classList.remove("armed");
+  b.textContent = "Delete lead";
+  clearTimeout(deleteArmT); deleteArmT = null;
+}
+async function deleteCurrentLead(){
+  if(!currentLead) return;
+  const b = $("#leadDeleteBtn");
+  if(!b.classList.contains("armed")){
+    b.classList.add("armed");
+    b.textContent = "Tap again to delete";
+    clearTimeout(deleteArmT);
+    deleteArmT = setTimeout(resetDeleteBtn, 4000);
+    return;
+  }
+  resetDeleteBtn();
+  const id = currentLead;
+  const l = LEADS.find(x => x.id===id);
+  const { error } = await sb.from("leads").delete().eq("id", id);
+  if(error){ toast("Delete failed: "+error.message); return; }
+  LEADS = LEADS.filter(x => x.id!==id);
+  currentLead = null;
+  closeEditor();
+  renderLeads(); renderLeadSummary();
+  toast("Lead deleted"+(l && l.name ? `: <b>${l.name}</b>` : "")+". This cannot be undone.");
+}
+
+/* ================= REVIEWS ================= */
+let REVIEWS = [];
+let editingReview = null;
+
+async function loadReviews(){
+  const { data, error } = await sb.from("reviews").select("*")
+    .order("sort_order",{ascending:true}).order("created_at",{ascending:false});
+  if(error){ toast("Could not load reviews: "+error.message); return; }
+  REVIEWS = data || [];
+  if(currentView==="reviews") renderReviews();
+}
+
+function rvStars(n){ return "\u2605".repeat(Math.max(1,Math.min(5,n||5))); }
+
+function renderReviews(){
+  const el = $("#rvAdminList");
+  if(!REVIEWS.length){ el.innerHTML = '<div class="note">No reviews yet. Add your first with + New review.</div>'; return; }
+  el.innerHTML = `<div class="rows">` + REVIEWS.map((r, idx) => `
+    <div class="row ${r.published===false?'is-hidden':''}">
+      <div class="rmeta" style="min-width:0">
+        <div class="addr">${r.name}${r.featured?'<span class="feat-tag">Featured</span>':''}${r.published===false?'<span class="hidden-tag">Hidden</span>':''}</div>
+        <div class="city">${rvStars(r.rating)} &nbsp;${(r.tags&&r.tags.length)?r.tags.join(", ")+" \u00b7 ":""}${r.posted||""}</div>
+        <div class="specs" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52ch">${(r.excerpt||r.body||"").slice(0,120)}</div>
+      </div>
+      <div class="ractions">
+        <div class="reorder">
+          <button onclick="moveReview('${r.id}',-1)" ${idx===0?'disabled':''} aria-label="Move up" title="Move up">&uarr;</button>
+          <button onclick="moveReview('${r.id}',1)" ${idx===REVIEWS.length-1?'disabled':''} aria-label="Move down" title="Move down">&darr;</button>
+        </div>
+        <button class="btn ghost sm star ${r.featured?'on':''}" onclick="quickFeatureReview('${r.id}')" title="${r.featured?'Featured on the home page':'Feature on the home page'}">${r.featured?'\u2605':'\u2606'}</button>
+        <button class="btn ghost sm" onclick="quickPublishReview('${r.id}', ${r.published===false})">${r.published===false?'Show':'Hide'}</button>
+        <button class="btn ghost sm" onclick="openReview('${r.id}')">Edit</button>
+      </div>
+    </div>`).join("") + `</div>`;
+}
+
+async function moveReview(id, dir){
+  const i = REVIEWS.findIndex(r => r.id===id), j = i + dir;
+  if(i<0 || j<0 || j>=REVIEWS.length) return;
+  [REVIEWS[i], REVIEWS[j]] = [REVIEWS[j], REVIEWS[i]];
+  const changes = [];
+  REVIEWS.forEach((r, idx) => { if(r.sort_order !== idx){ r.sort_order = idx; changes.push(r); } });
+  renderReviews();
+  try{ await Promise.all(changes.map(r => sb.from("reviews").update({sort_order:r.sort_order}).eq("id", r.id))); }
+  catch(e){ toast("Could not save the new order: "+(e.message||e)); }
+}
+
+async function quickFeatureReview(id){
+  const r = REVIEWS.find(x => x.id===id); if(!r) return;
+  const on = !r.featured;
+  if(on && REVIEWS.filter(x => x.featured).length >= 3){ toast("Three reviews are already featured. Unstar one first."); return; }
+  r.featured = on; renderReviews();
+  const { error } = await sb.from("reviews").update({featured:on}).eq("id", id);
+  if(error){ r.featured = !on; renderReviews(); toast("Update failed: "+error.message); return; }
+  toast(on ? `<b>${r.name}</b> is now featured on the home page` : `<b>${r.name}</b> removed from the home page`);
+}
+
+async function quickPublishReview(id, show){
+  const r = REVIEWS.find(x => x.id===id); if(!r) return;
+  r.published = show; renderReviews();
+  const { error } = await sb.from("reviews").update({published:show}).eq("id", id);
+  if(error){ r.published = !show; renderReviews(); toast("Update failed: "+error.message); return; }
+  toast(show ? `<b>${r.name}</b> is now visible` : `<b>${r.name}</b> is now hidden`);
+}
+
+function openReview(id){
+  editingReview = id || null;
+  const r = id ? REVIEWS.find(x => x.id===id) : null;
+  $("#rvTitle").textContent = r ? "Edit review" : "New review";
+  $("#rv_name").value = r ? r.name : "";
+  $("#rv_posted").value = r ? (r.posted||"") : "";
+  document.querySelectorAll(".rvTagBox").forEach(cb => { cb.checked = !!(r && Array.isArray(r.tags) && r.tags.includes(cb.value)); });
+  $("#rv_rating").value = r ? String(r.rating||5) : "5";
+  $("#rv_excerpt").value = r ? (r.excerpt||"") : "";
+  $("#rv_body").value = r ? (r.body||"") : "";
+  $("#rv_published").checked = r ? r.published!==false : true;
+  $("#rv_featured").checked = r ? r.featured===true : false;
+  $("#rvDelete").style.display = r ? "" : "none";
+  $("#rvDelete").classList.remove("armed"); $("#rvDelete").textContent = "Delete";
+  $("#rvDrawer").classList.add("open"); $("#scrim").classList.add("show");
+}
+function closeReviewDrawer(){
+  const d = $("#rvDrawer"); if(!d) return;
+  d.classList.remove("open");
+  if(!$("#editor").classList.contains("open") && !$("#leadDrawer").classList.contains("open")) $("#scrim").classList.remove("show");
+  editingReview = null;
+}
+
+async function saveReview(){
+  const name = $("#rv_name").value.trim(), body = $("#rv_body").value.trim();
+  if(!name || !body){ toast("A reviewer name and the review text are required."); return; }
+  if($("#rv_featured").checked){
+    const others = REVIEWS.filter(x => x.featured && x.id!==editingReview).length;
+    if(others >= 3){ toast("Three reviews are already featured. Unstar one first."); return; }
+  }
+  const payload = {
+    name: name, body: body,
+    excerpt: $("#rv_excerpt").value.trim() || null,
+    tags: Array.prototype.filter.call(document.querySelectorAll(".rvTagBox"), cb => cb.checked).map(cb => cb.value),
+    posted: $("#rv_posted").value.trim() || null,
+    rating: parseInt($("#rv_rating").value, 10) || 5,
+    published: $("#rv_published").checked,
+    featured: $("#rv_featured").checked
+  };
+  try{
+    if(editingReview){
+      const { error } = await sb.from("reviews").update(payload).eq("id", editingReview);
+      if(error) throw error;
+      toast(`Updated review from <b>${name}</b>`);
+    } else {
+      payload.sort_order = REVIEWS.length;
+      const { error } = await sb.from("reviews").insert(payload);
+      if(error) throw error;
+      toast(`Added review from <b>${name}</b>`);
+    }
+    closeReviewDrawer();
+    await loadReviews();
+  }catch(e){ toast("Save failed: "+(e.message||e)); }
+}
+
+let rvDelT = null;
+async function deleteReview(){
+  if(!editingReview) return;
+  const b = $("#rvDelete");
+  if(!b.classList.contains("armed")){
+    b.classList.add("armed"); b.textContent = "Tap again to delete";
+    clearTimeout(rvDelT); rvDelT = setTimeout(() => { b.classList.remove("armed"); b.textContent="Delete"; }, 4000);
+    return;
+  }
+  clearTimeout(rvDelT); b.classList.remove("armed"); b.textContent = "Delete";
+  const { error } = await sb.from("reviews").delete().eq("id", editingReview);
+  if(error){ toast("Delete failed: "+error.message); return; }
+  closeReviewDrawer();
+  await loadReviews();
+  toast("Review deleted. This cannot be undone.");
+}
+
+/* ================= PIPELINE / FOLLOW UPS / ANALYTICS ================= */
+let TEMPLATES = [];
+let editingTemplate = null;
+
+async function loadTemplates(){
+  const { data, error } = await sb.from("email_templates").select("*")
+    .order("form_type",{ascending:true}).order("step",{ascending:true});
+  if(error){ toast("Could not load follow-ups: "+error.message); return; }
+  TEMPLATES = data || [];
+  if(currentView==="followups") renderFollowups();
+}
+
+function renderPipeline(){
+  const board = $("#pipeBoard");
+  $("#pipeComm").innerHTML = commBanner();
+  board.innerHTML = STAGES.map(([key, label]) => {
+    const cards = LEADS.filter(l => l.stage===key)
+      .sort((a,b) => new Date(b.created) - new Date(a.created));
+    const stVol = cards.reduce((s,l) => s + (Number(l.salePrice)||0), 0);
+    const stComm = cards.reduce((s,l) => s + commDollars(l), 0);
+    return `<div class="pipe-col">
+      <div class="pipe-head">${label}<span class="pipe-n">${cards.length}</span></div>
+      ${(stVol||stComm)?`<div class="pipe-val">${[stVol?money(stVol):'', stComm?money(stComm)+' comm':''].filter(Boolean).join(' \u00b7 ')}</div>`:''}
+      ${cards.map(l => `
+        <div class="pipe-card" onclick="openLead('${l.id}')">
+          <div class="pc-name">${esc(l.name||"(no name)")}</div>
+          <div class="pc-meta">${typeTag(l, false)}<span class="badge ${SOURCE[l.source]?SOURCE[l.source].cls:''}">${SOURCE[l.source]?SOURCE[l.source].label:l.source}</span></div>
+          <div class="pc-date">${dateFmt(l.created)}${l.salePrice?` \u00b7 ${money(l.salePrice)}`:''}${commDollars(l)?` \u00b7 <b class="pc-comm">${money(commDollars(l))} comm</b>`:''}</div>
+          <select class="stage-sel pc-move" onclick="event.stopPropagation()" onchange="setLeadStage('${l.id}', this.value)">${STAGES.map(x=>`<option value="${x[0]}" ${l.stage===x[0]?'selected':''}>${x[1]}</option>`).join("")}</select>
+        </div>`).join("") || '<div class="pipe-empty">None</div>'}
+    </div>`;
+  }).join("");
+}
+
+const TPL_LABELS = {open_house:"Open House", valuation:"Home Valuation", contact:"Contact Form", yard_sign:"Yard Sign", repair_checklist:"Repair Checklist", home_staging_guide:"Staging Guide"};
+const FU_OPEN = new Set();
+function renderFollowups(){
+  const el = $("#tplList");
+  const groups = {};
+  TEMPLATES.forEach(t => { (groups[t.form_type] = groups[t.form_type] || []).push(t); });
+  const order = Object.keys(TPL_LABELS).filter(k => groups[k]).concat(Object.keys(groups).filter(k => !TPL_LABELS[k]));
+  el.innerHTML = order.map(ft => {
+    const list = groups[ft].slice().sort((a,b) => (a.step-b.step) || (a.day_offset-b.day_offset));
+    const off = list.filter(t => !t.active).length;
+    const days = list.map(t => t.day_offset).join(", ");
+    return `
+    <details class="fu-seq" data-ft="${esc(ft)}" ${FU_OPEN.has(ft)?'open':''} ontoggle="this.open?FU_OPEN.add(this.dataset.ft):FU_OPEN.delete(this.dataset.ft)">
+      <summary>
+        <span class="fs-name">${esc(TPL_LABELS[ft]||ft)}</span>
+        <span class="fs-count"><b>${list.length}</b> email${list.length===1?'':'s'}${off?`<span class="fs-off">${off} off</span>`:''}</span>
+        <span class="fs-days">Day ${esc(days)}</span>
+        <span class="fs-chev" aria-hidden="true"></span>
+      </summary>
+      <div class="fu-steps">
+        <div class="fu-head"><span>Sends</span><span>Email</span><span>Status</span><span></span></div>
+        ${list.map(t => `
+        <div class="fu-step ${t.active?'':'is-off'}" onclick="openTemplate('${t.id}')">
+          <span class="fu-day">Day ${t.day_offset}</span>
+          <div class="fu-text" style="min-width:0">
+            <div class="fu-subj">${esc(t.subject)}</div>
+            <div class="fu-prev">${esc((t.body||"").split("\n").filter(l => l.trim() && !/^hi\b/i.test(l.trim()))[0]||"")}</div>
+          </div>
+          <span class="fu-st">${t.active?'Active':'Off'}</span>
+          <button class="btn ghost sm fu-edit" onclick="event.stopPropagation();openTemplate('${t.id}')">Edit</button>
+        </div>`).join("")}
+        <div class="fu-add"><button class="btn ghost sm" onclick="openTemplate(null,'${esc(ft)}')">+ Add step</button></div>
+      </div>
+    </details>`;
+  }).join("");
+}
+
+let tplFormType = null;
+function openTemplate(id, formType){
+  editingTemplate = id || null;
+  const t = id ? TEMPLATES.find(x => x.id===id) : null;
+  tplFormType = t ? t.form_type : formType;
+  $("#tplTitle").textContent = (t ? "Edit" : "New") + " " + (TPL_LABELS[tplFormType]||tplFormType) + " step";
+  $("#tpl_day").value = t ? t.day_offset : "";
+  $("#tpl_subject").value = t ? t.subject : "";
+  $("#tpl_body").value = t ? t.body : "Hi {{first_name}},\n\n";
+  $("#tpl_active").checked = t ? t.active!==false : true;
+  $("#tplDelete").style.display = t ? "" : "none";
+  $("#tplDelete").classList.remove("armed"); $("#tplDelete").textContent = "Delete";
+  $("#tplDrawer").classList.add("open"); $("#scrim").classList.add("show");
+}
+function closeTplDrawer(){
+  const d = $("#tplDrawer"); if(!d) return;
+  d.classList.remove("open");
+  if(!$("#editor").classList.contains("open") && !$("#leadDrawer").classList.contains("open") && !$("#rvDrawer").classList.contains("open")) $("#scrim").classList.remove("show");
+  editingTemplate = null;
+}
+async function saveTemplate(){
+  const day = parseInt($("#tpl_day").value, 10);
+  const subject = $("#tpl_subject").value.trim();
+  const body = $("#tpl_body").value.trim();
+  if(isNaN(day) || day < 0 || !subject || !body){ toast("Day, subject, and body are all required."); return; }
+  const payload = { day_offset: day, subject: subject, body: body, active: $("#tpl_active").checked };
+  try{
+    if(editingTemplate){
+      const { error } = await sb.from("email_templates").update(payload).eq("id", editingTemplate);
+      if(error) throw error;
+    } else {
+      payload.form_type = tplFormType;
+      payload.step = Math.max(0, ...TEMPLATES.filter(t => t.form_type===tplFormType).map(t => t.step)) + 1;
+      const { error } = await sb.from("email_templates").insert(payload);
+      if(error) throw error;
+    }
+    closeTplDrawer();
+    await loadTemplates();
+    renderFollowups();
+    toast("Follow-up saved");
+  }catch(e){ toast("Save failed: "+(e.message||e)); }
+}
+let tplDelT = null;
+async function deleteTemplate(){
+  if(!editingTemplate) return;
+  const b = $("#tplDelete");
+  if(!b.classList.contains("armed")){
+    b.classList.add("armed"); b.textContent = "Tap again to delete";
+    clearTimeout(tplDelT); tplDelT = setTimeout(() => { b.classList.remove("armed"); b.textContent="Delete"; }, 4000);
+    return;
+  }
+  clearTimeout(tplDelT); b.classList.remove("armed"); b.textContent = "Delete";
+  const { error } = await sb.from("email_templates").delete().eq("id", editingTemplate);
+  if(error){ toast("Delete failed: "+error.message); return; }
+  closeTplDrawer();
+  await loadTemplates();
+  renderFollowups();
+  toast("Follow-up step deleted.");
+}
+
+function renderAnalytics(){
+  const now = new Date();
+  const d30 = new Date(now - 30*864e5), d60 = new Date(now - 60*864e5);
+  const last30 = LEADS.filter(l => new Date(l.created) >= d30).length;
+  const prior30 = LEADS.filter(l => { const c = new Date(l.created); return c >= d60 && c < d30; }).length;
+  const appts = LEADS.filter(l => l.stage==="appointment" || l.stage==="listed").length;
+  const closed = LEADS.filter(l => l.stage==="closed");
+  const vol = closed.reduce((s,l) => s + (Number(l.salePrice)||0), 0);
+  const comm = closed.reduce((s,l) => s + commDollars(l), 0);
+  const bySource = {};
+  LEADS.forEach(l => {
+    const k = SOURCE[l.source] ? SOURCE[l.source].label : l.source;
+    bySource[k] = bySource[k] || {n:0, won:0};
+    bySource[k].n++;
+    if(l.stage==="closed") bySource[k].won++;
+  });
+  const byStage = {};
+  STAGES.forEach(([k, lab]) => { byStage[lab] = LEADS.filter(l => l.stage===k).length; });
+  const trend = prior30 ? Math.round((last30-prior30)/prior30*100) : null;
+
+  $("#anaBody").innerHTML = `
+    <div class="ana-cards">
+      <div class="ana-card"><div class="an">${last30}</div><div class="al">Leads, last 30 days${trend===null?'':` <span class="${trend>=0?'up':'down'}">${trend>=0?'+':''}${trend}%</span>`}</div></div>
+      <div class="ana-card"><div class="an">${appts}</div><div class="al">Appointments and listings</div></div>
+      <div class="ana-card"><div class="an">${money(LEADS.filter(l=>!["closed","lost"].includes(l.stage)).reduce((s,l)=>s+(Number(l.salePrice)||0),0))||"$0"}</div><div class="al">Pipeline value (open deals)</div></div>
+      <div class="ana-card"><div class="an">${money(LEADS.filter(l=>!["closed","lost"].includes(l.stage)).reduce((s,l)=>s+commDollars(l),0))||"$0"}</div><div class="al">Projected commission (not yet earned)</div></div>
+      <div class="ana-card"><div class="an">${closed.length}</div><div class="al">Deals closed</div></div>
+      <div class="ana-card"><div class="an">${money(vol)||"$0"}</div><div class="al">Closed volume</div></div>
+      <div class="ana-card gold"><div class="an">${money(comm)||"$0"}</div><div class="al">Commission earned</div></div>
+    </div>
+    <div class="ana-cols">
+      <div class="ana-box"><h3>Leads by source</h3>${Object.entries(bySource).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>`<div class="ana-row"><span>${k}</span><span>${v.n}${v.won?` \u00b7 ${v.won} won`:''}</span></div>`).join("")||'<div class="ana-row"><span>No leads yet</span></div>'}</div>
+      <div class="ana-box"><h3>Pipeline right now</h3>${Object.entries(byStage).map(([k,v])=>`<div class="ana-row"><span>${k}</span><span>${v}</span></div>`).join("")}</div>
+    </div>
+    <div class="ana-web" id="anaWeb"><h2>Website visits</h2><div class="ana-sub">Loading page visits...</div></div>`;
+  loadWebStats();
+}
+
+/* ---------- website visits (page_views table, filled by /track.js on every public page) ---------- */
+function webPageName(path, title){
+  if(path === "/") return "Home page";
+  let m = /^\/listings\/(.+)$/.exec(path);
+  if(m){
+    const slug = decodeURIComponent(m[1]);
+    const l = LISTINGS.find(x => x.slug === slug);
+    return "Listing: " + (l ? (l.address || l.title || slug) : slug);
+  }
+  m = /^\/blog\/(.+)$/.exec(path);
+  if(m){
+    const slug = decodeURIComponent(m[1]);
+    const p = POSTS.find(x => x.slug === slug);
+    return "Blog: " + (p ? bpPlain(p.title) : (title ? title.split(" | ")[0] : slug));
+  }
+  const t = (title || "").split(" | ")[0].trim();
+  return t || path;
+}
+async function loadWebStats(){
+  const el = $("#anaWeb");
+  if(!el) return;
+  let data;
+  try{
+    const r = await sb.rpc("page_view_stats");
+    if(r.error) throw r.error;
+    data = r.data || {};
+  }catch(e){
+    el.innerHTML = `<h2>Website visits</h2><div class="ana-sub">Could not load page visits: ${bpEsc(e.message||String(e))}</div>`;
+    return;
+  }
+  const t = data.totals || {};
+  const n = v => Number(v||0).toLocaleString("en-US");
+  const since = data.since ? new Date(data.since).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) : null;
+  const pages = data.pages || [], sources = data.sources || [], camps = data.campaigns || [];
+  const pageRows = pages.map(p => `
+      <div class="ana-page">
+        <div class="pn"><span>${bpEsc(webPageName(p.path, p.title))}</span><b>${n(p.views_30)}</b></div>
+        <div class="pd">${n(p.views_today)} today \u00b7 ${n(p.views_7)} last 7 days \u00b7 ${n(p.visitors_30)} people${p.ig_30?` \u00b7 <span class="ana-ig">${n(p.ig_30)} from Instagram</span>`:''}</div>
+      </div>`).join("");
+  el.innerHTML = `
+    <h2>Website visits</h2>
+    <div class="ana-sub">${since ? `Counting since ${since}. ` : 'No visits counted yet. '}Days run on Pacific time. Your own visits don't count while you're signed in here.</div>
+    <div class="ana-cards">
+      <div class="ana-card"><div class="an">${n(t.views_today)}</div><div class="al">Page views today</div></div>
+      <div class="ana-card"><div class="an">${n(t.views_7)}</div><div class="al">Page views, last 7 days</div></div>
+      <div class="ana-card"><div class="an">${n(t.views_30)}</div><div class="al">Page views, last 30 days</div></div>
+      <div class="ana-card"><div class="an">${n(t.visitors_30)}</div><div class="al">People, last 30 days</div></div>
+      <div class="ana-card gold"><div class="an">${n(t.ig_today)}</div><div class="al">Instagram visits today</div></div>
+      <div class="ana-card gold"><div class="an">${n(t.ig_7)}</div><div class="al">Instagram visits, last 7 days</div></div>
+      <div class="ana-card gold"><div class="an">${n(t.ig_30)}</div><div class="al">Instagram visits, last 30 days</div></div>
+    </div>
+    <div class="ana-cols">
+      <div class="ana-box"><h3>Where visits came from (30 days)</h3>${sources.map(s=>`<div class="ana-row"><span class="${s.source==='Instagram'?'ana-ig':''}">${bpEsc(s.source)}</span><span>${n(s.visits_30)}${s.visits_7?` \u00b7 ${n(s.visits_7)} this week`:''}</span></div>`).join("") || '<div class="ana-row"><span>No visits yet</span></div>'}</div>
+      <div class="ana-box"><h3>Instagram visits by campaign tag (30 days)</h3>${camps.map(c=>`<div class="ana-row"><span>${bpEsc(c.campaign)}</span><span>${n(c.visits_30)}</span></div>`).join("") || '<div class="ana-row"><span>No Instagram visits yet</span></div>'}</div>
+    </div>
+    <div class="ana-box" style="margin-top:14px"><h3>Views by page (30 days)</h3>${pageRows || '<div class="ana-row"><span>No page views yet</span></div>'}</div>`;
+}
+
+/* ================= BLOG ================= */
+let POSTS = [];
+let editingPost = null;
+let bpSlugTouched = false;
+let bpImgs = {cover_image:""};
+let bpPairs = [];   // before and after photo pairs: [{id, before, after, label}]
+let bpGallery = []; // neighborhood guide gallery: [{id, url, caption}]
+const BP_GAL_MAX = 12;
+let bpFocus = "";   // cover focus point, "X% Y%", empty means centered
+let bpUploadTarget = null;
+
+const BP_TEMPLATES = {
+  story: "## Where the sellers *started*\n\nWhat was going on when they called you: their timeline, their goals, and what the home needed.\n\n## The *plan*\n\nHow you priced it and why.\n\n- Repairs or updates\n- Staging and photography\n- Marketing\n\n[before-after]\n\n## What went *right*\n\nThe turning points: showings, the offer that stood out, the negotiation, escrow.\n\n[quote]\n\n## The *result*\n\nOne closing paragraph.",
+  seller: "## Why it *matters*\n\nA short intro: what this step does for the sale.\n\n## What to *do*\n\n- Step one\n- Step two\n- Step three\n\n## Ralph's pro *tip*\n\nOne practical tip.",
+  guide: "## The *neighborhood*\n\nAn overview: layout, home styles and ages, community amenities.\n\n## Nearby\n\n- Parks and trails\n- Shopping and dining\n- Freeway access\n\n## The market *right now*\n\nRecent sales, how fast homes are selling, and what buyers respond to."
+};
+
+function bpEsc(t){ return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function bpPlain(t){ return String(t||"").replace(/\*\*?([^*]+)\*\*?/g,"$1"); }
+
+async function loadPosts(){
+  const { data, error } = await sb.from("posts").select("*").order("created_at",{ascending:false});
+  if(error){ toast("Could not load the blog: "+error.message); return; }
+  POSTS = data || [];
+  if(currentView==="blog") renderBlog();
+}
+
+function renderBlog(){
+  const el = $("#blogList");
+  if(!POSTS.length){ el.innerHTML = '<div class="note">No posts yet. Start one with the buttons above.</div>'; return; }
+  const fmt = d => new Date(d).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+  el.innerHTML = `<div class="rows blog-rows"><div class="bl-head"><span>Post</span><span>Type</span><span>Status</span><span></span></div>` + POSTS.map(p => `
+    <div class="row ${p.published?'':'is-hidden'}">
+      <div class="rmeta bl-main" style="min-width:0">
+        <div class="addr">${bpEsc(bpPlain(p.title))}</div>
+        ${(p.neighborhood||p.city)?`<div class="bl-place">${bpEsc([p.neighborhood,p.city].filter(Boolean).join(" · "))}</div>`:''}
+      </div>
+      <div class="bl-type"><span class="bp-type ${p.type}">${p.type==='story'?'Sold story':(p.type==='seller'?'Seller tips':'Neighborhood guide')}</span></div>
+      <div class="bl-when">${p.published ? `<b>Published</b>${p.published_at ? fmt(p.published_at) : ''}` : '<span class="hidden-tag">Draft</span>'}</div>
+      <div class="ractions">
+        ${p.published?`<a class="btn ghost sm" href="/blog/${encodeURIComponent(p.slug)}" target="_blank" rel="noopener" style="text-decoration:none">View</a>`:''}
+        <button class="btn ghost sm" onclick="openPost('${p.id}')">Edit</button>
+      </div>
+    </div>`).join("") + `</div>`;
+}
+
+function bpSet(id, v){ const e = $("#"+id); if(e) e.value = (v===null||v===undefined) ? "" : v; }
+function bpGet(id){ const e = $("#"+id); return e ? e.value.trim() : ""; }
+function bpNum(id){ const v = bpGet(id); return v==="" ? null : Number(v); }
+
+function bpShowSlug(){ $("#bp_slugshow").textContent = bpGet("bp_slug") || "..."; }
+function bpAutoSlug(){
+  if(bpSlugTouched || editingPost) return;
+  $("#bp_slug").value = slugify(bpPlain(bpGet("bp_title")));
+  bpShowSlug();
+}
+function bpTypeChanged(){
+  const t = $("#bp_type").value;
+  $("#bpStory").style.display = t==="story" ? "" : "none";
+  $("#bpGuide").style.display = (t==="guide" || t==="seller") ? "" : "none";
+  $("#bpFacts").style.display = t==="guide" ? "" : "none";
+  $("#bpGalleryFld").style.display = t==="guide" ? "" : "none";
+  $("#bpSlotHelp").style.display = t==="story" ? "" : "none";
+  $("#bp_coverhint").textContent = t==="story" ? "(optional; uses the listing's main photo if empty)" : "";
+  if(!editingPost){
+    const body = $("#bp_body").value.trim();
+    if(!body || body===BP_TEMPLATES.story || body===BP_TEMPLATES.guide || body===BP_TEMPLATES.seller) $("#bp_body").value = BP_TEMPLATES[t];
+  }
+  bpCountWords();
+}
+/* photo fields: "cover_image", or "pair:<id>:before" / "pair:<id>:after" for a before and after pair */
+function bpPairOf(field){ const m = /^pair:([^:]+):(before|after)$/.exec(field); return m ? { pair: bpPairs.find(x => x.id === m[1]), side: m[2] } : null; }
+function bpGalOf(field){ const m = /^gal:(.+)$/.exec(field); return m ? bpGallery.find(x => x.id === m[1]) || null : undefined; }
+function bpImgGet(field){ const g = bpGalOf(field); if(g !== undefined) return (g && g.url) || ""; const q = bpPairOf(field); return q ? ((q.pair && q.pair[q.side]) || "") : (bpImgs[field] || ""); }
+function bpImgSet(field, url){ const g = bpGalOf(field); if(g !== undefined){ if(g) g.url = url; return; } const q = bpPairOf(field); if(q){ if(q.pair) q.pair[q.side] = url; } else bpImgs[field] = url; }
+function bpBox(field){ const g = bpGalOf(field); if(g !== undefined) return g ? $(`#bpg_${g.id}`) : null; const q = bpPairOf(field); return q ? (q.pair ? $(`#bpp_${q.pair.id}_${q.side}`) : null) : $("#bp_"+field.replace("_image","")+"_box"); }
+let bpPairSeq = 0;
+function bpNewPair(x){ x = x || {}; return { id: "p" + (++bpPairSeq) + Math.random().toString(36).slice(2, 7), before: x.before || "", after: x.after || "", label: x.label || "" }; }
+function bpRenderPairs(){
+  if(!bpPairs.length) bpPairs.push(bpNewPair());
+  const n = bpPairs.length;
+  $("#bp_pairs").innerHTML = bpPairs.map((pr, i) => `
+    <div class="bp-pair">
+      <div class="bp-pairhead">
+        <span class="bp-pairn">Pair ${i+1}</span>
+        <input type="text" value="${bpEsc(pr.label)}" placeholder="Room or spot (optional), e.g. Kitchen" oninput="bpPairLabel('${pr.id}', this.value)">
+        <div class="bp-pairbtns">
+          ${i > 0 ? `<button type="button" class="btn ghost sm" title="Move up" onclick="bpMovePair('${pr.id}',-1)">&uarr;</button>` : ''}
+          ${i < n-1 ? `<button type="button" class="btn ghost sm" title="Move down" onclick="bpMovePair('${pr.id}',1)">&darr;</button>` : ''}
+          ${(n > 1 || pr.before || pr.after || pr.label) ? `<button type="button" class="btn ghost sm" onclick="bpRemovePair('${pr.id}')">Remove pair</button>` : ''}
+        </div>
+      </div>
+      <div class="bp-pairgrid">
+        <div class="bp-side"><small>Before</small><div class="bp-img" id="bpp_${pr.id}_before"></div></div>
+        <div class="bp-side"><small>After</small><div class="bp-img" id="bpp_${pr.id}_after"></div></div>
+      </div>
+    </div>`).join("");
+  bpPairs.forEach(pr => { bpRenderImg(`pair:${pr.id}:before`); bpRenderImg(`pair:${pr.id}:after`); });
+}
+function bpPairLabel(id, v){ const pr = bpPairs.find(x => x.id === id); if(pr) pr.label = v; }
+function bpAddPair(){ bpPairs.push(bpNewPair()); bpRenderPairs(); }
+function bpMovePair(id, d){
+  const i = bpPairs.findIndex(x => x.id === id), j = i + d;
+  if(i < 0 || j < 0 || j >= bpPairs.length) return;
+  [bpPairs[i], bpPairs[j]] = [bpPairs[j], bpPairs[i]];
+  bpRenderPairs();
+}
+function bpRemovePair(id){ bpPairs = bpPairs.filter(x => x.id !== id); bpRenderPairs(); }
+/* neighborhood guide photo gallery */
+function bpNewGal(x){ x = x || {}; return { id: "g" + (++bpPairSeq) + Math.random().toString(36).slice(2, 7), url: x.url || "", caption: x.caption || "" }; }
+function bpRenderGallery(){
+  const n = bpGallery.length;
+  $("#bp_gallery").innerHTML = n ? `<div class="bp-gal">` + bpGallery.map((g, i) => `
+    <div class="bp-gitem" id="bpg_${g.id}">
+      <div class="bp-gth"><img src="${bpEsc(g.url)}" alt=""></div>
+      <input type="text" value="${bpEsc(g.caption)}" placeholder="Caption (optional)" maxlength="120" oninput="bpGalCaption('${g.id}', this.value)">
+      <div class="bp-gbtns">
+        ${i > 0 ? `<button type="button" class="btn ghost sm" title="Move earlier" onclick="bpGalMove('${g.id}',-1)">&larr;</button>` : ''}
+        ${i < n-1 ? `<button type="button" class="btn ghost sm" title="Move later" onclick="bpGalMove('${g.id}',1)">&rarr;</button>` : ''}
+        <button type="button" class="btn ghost sm" onclick="bpRecrop('gal:${g.id}')">Crop</button>
+        <button type="button" class="btn ghost sm" onclick="bpGalRemove('${g.id}')">Remove</button>
+      </div>
+    </div>`).join("") + `</div>` : `<div class="bp-empty" style="margin:6px 0 8px">No gallery photos yet.</div>`;
+  $("#bpGalCount").textContent = n ? `${n} of ${BP_GAL_MAX} photos` : "";
+  $("#bpGalAdd").disabled = n >= BP_GAL_MAX;
+}
+function bpGalCaption(id, v){ const g = bpGallery.find(x => x.id === id); if(g) g.caption = v; }
+function bpGalMove(id, d){
+  const i = bpGallery.findIndex(x => x.id === id), j = i + d;
+  if(i < 0 || j < 0 || j >= bpGallery.length) return;
+  [bpGallery[i], bpGallery[j]] = [bpGallery[j], bpGallery[i]];
+  bpRenderGallery();
+}
+function bpGalRemove(id){ bpGallery = bpGallery.filter(x => x.id !== id); bpRenderGallery(); }
+function bpGalPick(){ if(bpGallery.length >= BP_GAL_MAX){ toast(`The gallery holds up to ${BP_GAL_MAX} photos.`); return; } $("#bpGalFile").value = ""; $("#bpGalFile").click(); }
+// Several photos can be picked at once. Each opens the crop window in turn; Cancel skips that photo.
+async function bpGalPicked(files){
+  const list = Array.from(files || []);
+  const room = BP_GAL_MAX - bpGallery.length;
+  if(list.length > room) toast(`The gallery holds up to ${BP_GAL_MAX} photos, so only the first ${Math.max(room,0)} will be added.`);
+  const btn = $("#bpGalAdd");
+  for(const f of list.slice(0, Math.max(room, 0))){
+    const res = await cropPhoto(f, "gallery", false);
+    if(!res) continue;                     // cancelled: skip this photo
+    btn.disabled = true; btn.textContent = "Uploading...";
+    try{
+      const item = res.canvas ? await canvasToItem(res.canvas) : await compress(f);
+      const path = `blog/${crypto.randomUUID()}.webp`;
+      const { error } = await sbUpload(path, item.blob);
+      if(error) throw error;
+      bpGallery.push(bpNewGal({ url: sbPublicUrl(path) }));
+    }catch(e){ toast("Upload failed: "+(e.message||e)); }
+    btn.textContent = "+ Add photos";
+    bpRenderGallery();
+  }
+  btn.textContent = "+ Add photos";
+  bpRenderGallery();
+}
+function bpRenderImg(field){
+  if(field.startsWith("gal:")){ bpRenderGallery(); return; }
+  const box = bpBox(field);
+  if(!box) return;
+  const url = bpImgGet(field);
+  if(field === "cover_image" && url){ bpRenderCover(box, url); return; }
+  box.innerHTML = (url ? `<img src="${bpEsc(url)}" alt="">` : `<div class="bp-empty">No photo</div>`) +
+    `<div class="bp-imgbtns"><button type="button" class="btn ghost sm" onclick="bpPick('${field}')">${url?'Replace':'Upload'}</button>` +
+    (url ? `<button type="button" class="btn ghost sm" onclick="bpRecrop('${field}')">Crop</button>` : '') +
+    (url ? `<button type="button" class="btn ghost sm" onclick="bpImgSet('${field}','');bpRenderImg('${field}')">Remove</button>` : '') + `</div>`;
+}
+/* cover photo with a focus point: tap the part of the photo that matters most */
+function bpFocusXY(){
+  const m = /^(\d{1,3})% (\d{1,3})%$/.exec(bpFocus || "");
+  return m ? [+m[1], +m[2]] : [50, 50];
+}
+function bpRenderCover(box, url){
+  const [x, y] = bpFocusXY(), pos = `${x}% ${y}%`, u = bpEsc(url);
+  box.innerHTML =
+    `<div class="bp-help">Tap the part of the photo that matters most. The blog page and the top of the article keep that part in view.</div>` +
+    `<div class="bp-focus" onclick="bpSetFocus(event)" title="Tap to set the focus point"><img src="${u}" alt=""><span class="bp-dot" style="left:${x}%;top:${y}%"></span></div>` +
+    `<div class="bp-fprev">` +
+      `<div class="bp-fp card"><span><img src="${u}" alt="" style="object-position:${pos}"></span><small>Blog page</small></div>` +
+      `<div class="bp-fp wide"><span><img src="${u}" alt="" style="object-position:${pos}"></span><small>Article on a computer</small></div>` +
+      `<div class="bp-fp tall"><span><img src="${u}" alt="" style="object-position:${pos}"></span><small>On a phone</small></div>` +
+    `</div>` +
+    `<div class="bp-imgbtns"><button type="button" class="btn ghost sm" onclick="bpPick('cover_image')">Replace</button>` +
+    `<button type="button" class="btn ghost sm" onclick="bpRecrop('cover_image')">Crop</button>` +
+    (bpFocus ? `<button type="button" class="btn ghost sm" onclick="bpFocus='';bpRenderImg('cover_image')">Center focus</button>` : '') +
+    `<button type="button" class="btn ghost sm" onclick="bpImgs['cover_image']='';bpFocus='';bpRenderImg('cover_image')">Remove</button></div>`;
+}
+function bpSetFocus(e){
+  const img = e.currentTarget.querySelector("img");
+  const r = img.getBoundingClientRect();
+  if(!r.width || !r.height) return;
+  const clamp = v => Math.max(0, Math.min(100, Math.round(v)));
+  bpFocus = `${clamp((e.clientX - r.left) / r.width * 100)}% ${clamp((e.clientY - r.top) / r.height * 100)}%`;
+  bpRenderImg("cover_image");
+}
+function bpPick(field){ bpUploadTarget = field; $("#bpFile").value = ""; $("#bpFile").click(); }
+async function bpUploadPicked(files){
+  const f = files && files[0]; if(!f || !bpUploadTarget) return;
+  const field = bpUploadTarget;
+  const res = await cropPhoto(f, field, false);
+  if(!res) return;                       // cancelled: nothing uploaded
+  await bpUploadImage(field, res.canvas || f);
+}
+async function bpRecrop(field){
+  const url = bpImgGet(field); if(!url) return;
+  const res = await cropPhoto(url, field, true);
+  if(!res || !res.canvas) return;
+  await bpUploadImage(field, res.canvas);
+}
+async function bpUploadImage(field, src){
+  const box = bpBox(field);
+  if(box) box.insertAdjacentHTML("beforeend", '<div class="bp-empty">Uploading...</div>');
+  try{
+    const item = (src instanceof HTMLCanvasElement) ? await canvasToItem(src) : await compress(src);
+    const path = `blog/${crypto.randomUUID()}.webp`;
+    const { error } = await sbUpload(path, item.blob);
+    if(error) throw error;
+    bpImgSet(field, sbPublicUrl(path));
+    if(field === "cover_image") bpFocus = "";   // new photo, start centered
+  }catch(e){ toast("Upload failed: "+(e.message||e)); }
+  bpRenderImg(field);
+}
+/* ---------- photo crop (Cropper.js) ---------- */
+const CROP_RATIOS = [["Free", NaN], ["Wide 16:9", 16/9], ["3:2", 3/2], ["4:3", 4/3], ["Square", 1]];
+const CROP_HINTS = {
+  cover_image: "Blog cards show about a 4:3 area of the cover. The top of the article is wide on computers and taller on phones, so keep the main subject near the middle.",
+  before_image: "Before and after photos show at 4:3. Use the same crop on both so they line up.",
+  after_image: "Before and after photos show at 4:3. Use the same crop on both so they line up.",
+  gallery: "Gallery photos show as small 4:3 tiles, and the whole photo opens when someone taps it. Keep the main subject near the middle.",
+  take_photo: "Your photo shows in a small circle. Keep your face in the middle, with a little of your shoulders."
+};
+let cropper = null, cropDone = null, cropObjUrl = null, cropRatio = NaN;
+
+function cropRenderRatios(){
+  $("#cropRatios").innerHTML = CROP_RATIOS.map(([label, r], i) =>
+    `<button type="button" class="btn ghost sm ${(isNaN(r) && isNaN(cropRatio)) || r===cropRatio ? 'on' : ''}" onclick="cropSetRatio(${i})">${label}</button>`).join("");
+}
+function cropSetRatio(i){
+  cropRatio = CROP_RATIOS[i][1];
+  if(cropper) cropper.setAspectRatio(cropRatio);
+  cropRenderRatios();
+}
+function cropFlip(){ if(!cropper) return; const d = cropper.getData(); cropper.scaleX(d.scaleX === -1 ? 1 : -1); }
+function cropReset(){ if(!cropper) return; cropper.reset(); cropper.setAspectRatio(cropRatio); }
+
+// Opens the crop window. Resolves {canvas} when the person presses Use photo,
+// {canvas:null} when the cropping tool can't be used (upload the file as it is), or null when cancelled.
+function cropPhoto(src, field, existing){
+  return new Promise(resolve => {
+    if(typeof Cropper === "undefined"){
+      if(existing) toast("The crop tool didn't load. Reload the page and try again.");
+      resolve(existing ? null : {canvas:null}); return;
+    }
+    const isFile = src instanceof Blob;
+    const url = isFile ? URL.createObjectURL(src) : src;
+    // make sure the browser can open the photo before showing the crop window
+    const probe = new Image();
+    if(!isFile) probe.crossOrigin = "anonymous";
+    probe.onload = () => {
+      cropDone = resolve;
+      if(isFile) cropObjUrl = url;
+      const round = field === "take_photo";
+      const isGal = field === "gallery" || field.startsWith("gal:");
+      cropRatio = (field === "cover_image" || isGal) ? NaN : (round ? 1 : 4/3);
+      $("#cropTitle").textContent = existing ? "Crop this photo" : "Crop your photo";
+      $("#cropHint").textContent = (CROP_HINTS[field] || (bpPairOf(field) ? CROP_HINTS.before_image : (isGal ? CROP_HINTS.gallery : ""))) + (existing && !round ? " This crops the saved photo. To get back what was cut off, use Replace and pick the original." : "");
+      cropRenderRatios();
+      $("#cropRatios").style.display = round ? "none" : "";
+      $("#cropModal").classList.toggle("round", round);
+      const img = $("#cropImg");
+      $("#cropModal").hidden = false;
+      img.src = url;
+      cropper = new Cropper(img, {
+        viewMode: 1, autoCropArea: round ? 0.8 : 1, aspectRatio: cropRatio, dragMode: "move",
+        background: false, responsive: true, toggleDragModeOnDblclick: false,
+        ready(){
+          // headshots: start the circle on the face, near the top, not the middle of the photo
+          if(!round) return;
+          const d = this.cropper.getImageData(), w = d.naturalWidth, h = d.naturalHeight;
+          if(h > w){ const size = w * 0.68; this.cropper.setData({ x:(w - size)/2, y:h * 0.03, width:size, height:size }); }
+        }
+      });
+      setTimeout(() => $("#cropUse").focus(), 50);
+    };
+    probe.onerror = () => {
+      if(isFile){ URL.revokeObjectURL(url); resolve({canvas:null}); }   // e.g. a format this browser can't show: upload as before
+      else { toast("Couldn't open that photo for cropping."); resolve(null); }
+    };
+    probe.src = isFile ? url : url + (url.includes("?") ? "&" : "?") + "v=" + Date.now();
+  });
+}
+function cropFinish(use){
+  if(!cropDone) return;
+  let canvas = null;
+  if(use && cropper){
+    canvas = cropper.getCroppedCanvas({ maxWidth: 4096, maxHeight: 4096, fillColor: "#fff", imageSmoothingEnabled: true, imageSmoothingQuality: "high" });
+    if(!canvas){ toast("Couldn't crop that photo. Try again."); return; }
+  }
+  const done = cropDone; cropDone = null;
+  if(cropper){ cropper.destroy(); cropper = null; }
+  if(cropObjUrl){ URL.revokeObjectURL(cropObjUrl); cropObjUrl = null; }
+  $("#cropImg").removeAttribute("src");
+  $("#cropModal").hidden = true;
+  done(use ? {canvas} : null);
+}
+// Same size and format rules as compress(): at most 1600px wide, WebP (JPEG if the browser can't make WebP)
+function canvasToItem(src, maxW){
+  maxW = maxW || 1600;
+  return new Promise(resolve => {
+    let c = src;
+    if(src.width > maxW){
+      c = document.createElement("canvas");
+      c.width = maxW; c.height = Math.round(src.height * maxW / src.width);
+      const ctx = c.getContext("2d"); ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(src, 0, 0, c.width, c.height);
+    }
+    const finish = b => resolve({ blob: b, size: b ? b.size : 0, origSize: b ? b.size : 0, name: "cropped.webp" });
+    c.toBlob(b => { if(b && b.type === "image/webp"){ finish(b); } else { c.toBlob(b2 => finish(b2), "image/jpeg", 0.85); } }, "image/webp", 0.82);
+  });
+}
+
+/* ---------- Follow-up sending switch (site_settings) ---------- */
+let FU = { on:false, from:"", since:"" };
+async function loadFollowSwitch(){
+  const { data, error } = await sb.from("site_settings").select("key,value,updated_at").in("key", ["followups_enabled","followups_from"]);
+  if(error) return;
+  (data||[]).forEach(r => {
+    if(r.key==="followups_enabled"){ FU.on = r.value==="true"; FU.since = r.updated_at||""; }
+    if(r.key==="followups_from") FU.from = r.value||"";
+  });
+  renderFollowSwitch();
+}
+function renderFollowSwitch(){
+  const st = $("#fuState"), b = $("#fuToggle"), f = $("#fuFrom");
+  if(!st) return;
+  st.textContent = FU.on ? "On" : "Off";
+  st.className = FU.on ? "on" : "";
+  b.textContent = FU.on ? "Turn off" : "Turn on";
+  b.className = FU.on ? "btn ghost sm" : "btn gold sm";
+  if(f && document.activeElement!==f) f.value = FU.from;
+  if(FU.on && FU.since) $("#fuHelp").textContent = "On since " + dateFmt(FU.since) + ". Leads who came in since then get their sequence, checked every hour. Paused leads and leads past Contacted are skipped. Replies go to your alert inbox.";
+}
+function validFrom(v){ return /@[^\s@>]+\.[^\s@>]+/.test(v) && !/resend\.dev/i.test(v); }
+async function saveFollowupFrom(){
+  const v = $("#fuFrom").value.trim();
+  if(v && !validFrom(v)){ toast("Use an address on your own domain, verified in Resend."); return; }
+  const { error } = await sb.from("site_settings").upsert({ key:"followups_from", value:v, updated_at:new Date().toISOString() });
+  if(error){ toast("Couldn't save: "+error.message); return; }
+  FU.from = v; toast("Send-from address saved");
+}
+async function toggleFollowupSending(){
+  const turnOn = !FU.on;
+  if(turnOn){
+    const v = $("#fuFrom").value.trim();
+    if(!validFrom(v)){ toast("Add a send-from address on your verified domain first."); return; }
+    if(v!==FU.from) await saveFollowupFrom();
+    if(!confirm("Turn on follow-up emails? Every lead who comes in from now on will get the active emails for their form, in your name.")) return;
+  }
+  const now = new Date().toISOString();
+  const { error } = await sb.from("site_settings").upsert({ key:"followups_enabled", value: turnOn ? "true" : "false", updated_at: now });
+  if(error){ toast("Couldn't change it: "+error.message); return; }
+  FU.on = turnOn; FU.since = now; renderFollowSwitch();
+  toast(turnOn ? "Follow-up emails are on" : "Follow-up emails are off");
+}
+
+/* ---------- Ralph's take photo (site_settings) ---------- */
+const TAKE_DEFAULT = "/images/ralph-take.webp", TAKE_DEFAULT_ORIGINAL = "/images/ralph-headshot.webp";
+let TAKE = { photo:"", original:"" };
+async function loadTakePhoto(){
+  const { data, error } = await sb.from("site_settings").select("key,value").in("key", ["ralph_take_photo","ralph_take_original"]);
+  if(error) return;
+  (data||[]).forEach(r => { if(r.key==="ralph_take_photo") TAKE.photo = r.value||""; if(r.key==="ralph_take_original") TAKE.original = r.value||""; });
+  renderTakePhoto();
+}
+function renderTakePhoto(){ const i = $("#takePhotoImg"); if(i) i.src = TAKE.photo || TAKE_DEFAULT; }
+async function takeRecrop(){
+  const res = await cropPhoto(TAKE.original || TAKE_DEFAULT_ORIGINAL, "take_photo", true);
+  if(res && res.canvas) await takeSave(res.canvas, null);
+}
+function takePickNew(){ $("#takeFile").value = ""; $("#takeFile").click(); }
+async function takeUploadPicked(files){
+  const f = files && files[0]; if(!f) return;
+  const res = await cropPhoto(f, "take_photo", false);
+  if(!res) return;
+  if(!res.canvas){ toast("The crop tool couldn't open that photo. Try a JPEG or PNG."); return; }
+  await takeSave(res.canvas, f);
+}
+async function takeSave(canvas, originalFile){
+  try{
+    toast("Saving your photo...");
+    const now = new Date().toISOString(), rows = [];
+    let original = TAKE.original;
+    if(originalFile){
+      const o = await compress(originalFile);
+      const op = `site/ralph-headshot-${crypto.randomUUID()}.webp`;
+      const r1 = await sbUpload(op, o.blob); if(r1.error) throw r1.error;
+      original = sbPublicUrl(op);
+      rows.push({ key:"ralph_take_original", value:original, updated_at:now });
+    }
+    const item = await canvasToItem(canvas, 320);
+    const path = `site/ralph-take-${crypto.randomUUID()}.webp`;
+    const r2 = await sbUpload(path, item.blob); if(r2.error) throw r2.error;
+    const photo = sbPublicUrl(path);
+    rows.push({ key:"ralph_take_photo", value:photo, updated_at:now });
+    const { error } = await sb.from("site_settings").upsert(rows);
+    if(error) throw error;
+    TAKE.photo = photo; TAKE.original = original;
+    renderTakePhoto();
+    toast("Photo saved. Your articles show it now.");
+  }catch(e){ toast("Couldn't save the photo: " + (e.message || e)); }
+}
+
+/* ---------- blog article: word count and full screen ---------- */
+function bpCountWords(){
+  const t = $("#bp_body").value.trim();
+  const n = t ? t.split(/\s+/).length : 0;
+  $("#bpWords").textContent = n + (n === 1 ? " word" : " words");
+}
+function bpToggleFull(force){
+  const wrap = $("#bpBodyWrap");
+  const on = typeof force === "boolean" ? force : !wrap.classList.contains("full");
+  wrap.classList.toggle("full", on);
+  $("#blogDrawer").classList.toggle("bp-full", on);
+  $("#bpFullBtn").textContent = on ? "Exit full screen" : "Full screen";
+  if(on) $("#bp_body").focus();
+}
+window.addEventListener("keydown", e => {
+  if(e.key !== "Escape") return;
+  if(!$("#cropModal").hidden){ e.preventDefault(); e.stopImmediatePropagation(); cropFinish(false); return; }
+  if($("#bpBodyWrap").classList.contains("full")){ e.preventDefault(); e.stopImmediatePropagation(); bpToggleFull(false); }
+}, true);
+function bpFillListings(sel){
+  const opts = ['<option value="">Pick the listing</option>'].concat(
+    LISTINGS.slice().sort((a,b)=>a.address.localeCompare(b.address)).map(l => `<option value="${bpEsc(l.slug)}" ${l.slug===sel?'selected':''}>${bpEsc(l.address)}${l.city?', '+bpEsc(l.city):''}</option>`));
+  $("#bp_listing").innerHTML = opts.join("");
+}
+
+function openPost(id, type){
+  const p = id ? POSTS.find(x => x.id===id) : null;
+  editingPost = p ? p.id : null;
+  bpSlugTouched = !!p;
+  const t = p ? p.type : (type || "story");
+  $("#bpTitle").textContent = p ? "Edit post" : (t==="story" ? "New sold story" : (t==="seller" ? "New seller tips article" : "New neighborhood guide"));
+  $("#bp_type").value = t;
+  bpSet("bp_title", p&&p.title); bpSet("bp_slug", p&&p.slug); bpSet("bp_subtitle", p&&p.subtitle);
+  bpSet("bp_excerpt", p&&p.excerpt); bpSet("bp_neighborhood", p&&p.neighborhood); bpSet("bp_city", p&&p.city);
+  bpFillListings(p&&p.listing_slug);
+  bpSet("bp_sold_price", p&&p.sold_price); bpSet("bp_dom", p&&p.days_on_market); bpSet("bp_offers", p&&p.offers); bpSet("bp_pct", p&&p.pct_of_list);
+  bpSet("bp_quote", p&&p.quote); bpSet("bp_quote_name", p&&p.quote_name);
+  bpSet("bp_fact_homes", p&&p.fact_homes); bpSet("bp_fact_median_label", p&&p.fact_median_label); bpSet("bp_fact_median", p&&p.fact_median);
+  bpSet("bp_fact_hoa", p&&p.fact_hoa); bpSet("bp_ralph_take", p&&p.ralph_take); bpSet("bp_sources_note", p&&p.sources_note);
+  bpSet("bp_body", p ? p.body : "");
+  $("#bp_published").checked = !!(p && p.published);
+  bpImgs = {cover_image:(p&&p.cover_image)||""};
+  const savedPairs = (p && Array.isArray(p.before_after)) ? p.before_after.filter(x => x && (x.before || x.after)) : [];
+  bpPairs = savedPairs.length ? savedPairs.map(bpNewPair)
+    : ((p && (p.before_image || p.after_image)) ? [bpNewPair({ before: p.before_image, after: p.after_image })] : []);
+  bpGallery = (p && Array.isArray(p.gallery)) ? p.gallery.filter(x => x && x.url).map(bpNewGal) : [];
+  bpFocus = (p&&p.cover_focus)||"";
+  bpRenderImg("cover_image");
+  bpRenderPairs();
+  bpRenderGallery();
+  bpTypeChanged(); bpShowSlug();
+  const del = $("#bpDelete"); del.style.display = p ? "" : "none"; del.classList.remove("armed"); del.textContent = "Delete";
+  $("#bpBody").scrollTop = 0;
+  $("#blogDrawer").classList.add("open"); $("#scrim").classList.add("open");
+}
+function closeBlogDrawer(){
+  const d = $("#blogDrawer"); if(!d) return;
+  bpToggleFull(false);
+  d.classList.remove("open");
+  if(!$("#editor").classList.contains("open") && !$("#leadDrawer").classList.contains("open")) $("#scrim").classList.remove("open");
+  editingPost = null;
+}
+$("#bp_listing") && $("#bp_listing").addEventListener("change", function(){
+  const l = LISTINGS.find(x => x.slug===this.value); if(!l) return;
+  if(!bpGet("bp_city")) bpSet("bp_city", l.city);
+  if(!bpGet("bp_title")){ bpSet("bp_title", l.address + ": *what went right*."); bpAutoSlug(); }
+});
+
+async function savePost(){
+  const type = $("#bp_type").value;
+  const title = bpGet("bp_title");
+  const slug = slugify(bpGet("bp_slug") || bpPlain(title));
+  if(!title){ toast("Give the post a title."); return; }
+  if(!slug){ toast("The web address can't be empty."); return; }
+  if(type==="story" && !$("#bp_listing").value && !bpImgs.cover_image){ toast("Pick the listing, or upload a cover photo."); return; }
+  const prev = editingPost ? POSTS.find(x => x.id===editingPost) : null;
+  const published = $("#bp_published").checked;
+  const pairs = type==="story" ? bpPairs.filter(x => x.before || x.after).map(x => ({ before: x.before||null, after: x.after||null, label: (x.label||"").trim() || null })) : [];
+  const payload = {
+    type, title, slug,
+    subtitle: bpGet("bp_subtitle")||null, excerpt: bpGet("bp_excerpt")||null,
+    neighborhood: bpGet("bp_neighborhood")||null, city: bpGet("bp_city")||null,
+    cover_image: bpImgs.cover_image||null, cover_focus: (bpImgs.cover_image && bpFocus) ? bpFocus : null,
+    body: $("#bp_body").value,
+    listing_slug: type==="story" ? ($("#bp_listing").value||null) : null,
+    sold_price: type==="story" ? bpNum("bp_sold_price") : null,
+    days_on_market: type==="story" ? bpNum("bp_dom") : null,
+    offers: type==="story" ? bpNum("bp_offers") : null,
+    pct_of_list: type==="story" ? bpNum("bp_pct") : null,
+    quote: type==="story" ? (bpGet("bp_quote")||null) : null,
+    quote_name: type==="story" ? (bpGet("bp_quote_name")||null) : null,
+    before_after: pairs,
+    before_image: pairs.length ? pairs[0].before : null,   // first pair also kept in the older columns
+    after_image: pairs.length ? pairs[0].after : null,
+    gallery: (type==="guide" && bpGallery.some(x => x.url)) ? bpGallery.filter(x => x.url).map(x => ({ url: x.url, caption: (x.caption||"").trim() || null })) : null,
+    fact_homes: type==="guide" ? (bpGet("bp_fact_homes")||null) : null,
+    fact_median_label: type==="guide" ? (bpGet("bp_fact_median_label")||null) : null,
+    fact_median: type==="guide" ? (bpGet("bp_fact_median")||null) : null,
+    fact_hoa: type==="guide" ? (bpGet("bp_fact_hoa")||null) : null,
+    ralph_take: (type==="guide" || type==="seller") ? (bpGet("bp_ralph_take")||null) : null,
+    sources_note: (type==="guide" || type==="seller") ? (bpGet("bp_sources_note")||null) : null,
+    published,
+    published_at: published ? ((prev && prev.published_at) || new Date().toISOString()) : (prev ? prev.published_at : null),
+    updated_at: new Date().toISOString()
+  };
+  try{
+    const q = editingPost ? sb.from("posts").update(payload).eq("id", editingPost) : sb.from("posts").insert(payload);
+    const { error } = await q;
+    if(error){
+      if(error.code==="23505"){ toast("Another post already uses that web address. Change it and save again."); return; }
+      throw error;
+    }
+    closeBlogDrawer();
+    await loadPosts(); renderBlog();
+    toast(published ? `Published <b>${bpEsc(bpPlain(title))}</b>` : `Saved draft <b>${bpEsc(bpPlain(title))}</b>`);
+  }catch(e){ toast("Save failed: "+(e.message||e)); }
+}
+
+let bpDelT = null;
+async function deletePost(){
+  if(!editingPost) return;
+  const b = $("#bpDelete");
+  if(!b.classList.contains("armed")){
+    b.classList.add("armed"); b.textContent = "Tap again to delete";
+    clearTimeout(bpDelT); bpDelT = setTimeout(() => { b.classList.remove("armed"); b.textContent = "Delete"; }, 4000);
+    return;
+  }
+  clearTimeout(bpDelT);
+  const { error } = await sb.from("posts").delete().eq("id", editingPost);
+  if(error){ toast("Delete failed: "+error.message); return; }
+  closeBlogDrawer();
+  await loadPosts(); renderBlog();
+  toast("Post deleted. This cannot be undone.");
+}
+
+/* ---------- toast ---------- */
+let toastT;
+function toast(html){
+  const t = $("#toast"); t.innerHTML = html; t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+document.addEventListener("keydown", e => { if(e.key==="Escape") closeEditor(); });
+
+(async function bootstrap(){
+  render();
+  try{
+    const { data:{ session } } = await sb.auth.getSession();
+    if(session){ await enterApp(); }
+  }catch(e){ /* not signed in: gate stays up */ }
+})();
+</script>
+<script>setTimeout(()=>enterApp(),300);</script></body>
+</html>
