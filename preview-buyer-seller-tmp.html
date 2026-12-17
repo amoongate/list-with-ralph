@@ -29,15 +29,15 @@
   Q.prototype.update=function(p){ this.op="update"; this.payload=p; return this; };
   Q.prototype.insert=function(p){ this.op="insert"; this.payload=p; return this; };
   Q.prototype.delete=function(){ this.op="delete"; return this; };
-  Q.prototype.maybeSingle=function(){ this.single=true; return this; };
-  Q.prototype.single=function(){ this.single=true; return this; };
+  Q.prototype.maybeSingle=function(){ this._one=true; return this; };
+  Q.prototype.single=function(){ this._one=true; return this; };
   Q.prototype.then=function(res, rej){
     const rows = T[this.t] || (T[this.t]=[]);
     let out;
     if(this.op==="update"){ rows.filter(r => this.filters.every(([k,v]) => r[k]===v)).forEach(r => Object.assign(r, this.payload)); window.__updates=(window.__updates||[]).concat([[this.t,this.filters,this.payload]]); out={data:null,error:null}; }
     else if(this.op==="insert"){ const arr=[].concat(this.payload).map((p,i)=>Object.assign({id:"new"+Date.now()+i, created_at:new Date().toISOString(), stage:"new", status:"new", details:{}, followups_paused:false}, p)); rows.push(...arr); window.__inserts=(window.__inserts||[]).concat(arr); out={data:arr,error:null}; }
     else if(this.op==="delete"){ out={data:null,error:null}; }
-    else { let d = rows.filter(r => this.filters.every(([k,v]) => r[k]===v)); out={data: this.single ? (d[0]||null) : d.map(r=>Object.assign({},r)), error:null}; }
+    else { let d = rows.filter(r => this.filters.every(([k,v]) => r[k]===v)); out={data: this._one ? (d[0]||null) : d.map(r=>Object.assign({},r)), error:null}; }
     return Promise.resolve(out).then(res, rej);
   };
   const storage = { from(){ return { upload: async()=>({data:{},error:null}), getPublicUrl:()=>({data:{publicUrl:""}}) }; } };
