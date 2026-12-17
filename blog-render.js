@@ -1,4 +1,4 @@
-/* blog-render.js  (build: blog-render-v10-download-box)
+/* blog-render.js  (build: blog-render-v11-talk-with-ralph)
    One renderer for the blog, used in two places:
    - in the browser by blog.html and blog-post.html
    - on the server by api/post.js, so search engines get the full article
@@ -275,7 +275,7 @@
         blocks(p.body, { "before-after": ba, quote: q }) + "</div>" + aside + "</section>");
       h.push('<section class="pcta"><p class="eyebrow">Thinking of selling?</p><h2>Let\'s write <em>your</em> story.</h2>' +
         "<p>Start with a free consultation or find out what your home is worth today.</p>" +
-        '<div class="btns"><a class="btn gold" href="/contact">Free Consultation &rarr;</a><a class="btn ghost on-dark" href="/home-valuation">Home Valuation &rarr;</a></div></section>');
+        '<div class="btns"><a class="btn gold" href="/contact">Talk with Ralph &rarr;</a><a class="btn ghost on-dark" href="/home-valuation">Home Valuation &rarr;</a></div></section>');
     } else if (isSeller) {
       h.push('<section class="hood"><div class="prose">' + blocks(p.body) +
         (p.sources_note ? '<p class="src">' + esc(p.sources_note) + "</p>" : "") +
@@ -283,7 +283,7 @@
         "</div></section>");
       h.push('<section class="pcta"><p class="eyebrow">Getting ready to sell?</p><h2>Let\'s make a <em>plan</em> for your home.</h2>' +
         "<p>Start with a free walkthrough. Ralph will show you which repairs and updates are worth making, and which you can skip.</p>" +
-        '<div class="btns"><a class="btn gold" href="/contact">Free Consultation &rarr;</a><a class="btn ghost on-dark" href="/repair-before-you-sell">Repair Before You Sell &rarr;</a></div></section>');
+        '<div class="btns"><a class="btn gold" href="/contact">Talk with Ralph &rarr;</a><a class="btn ghost on-dark" href="/repair-before-you-sell">Repair Before You Sell &rarr;</a></div></section>');
     } else {
       var qf = [["City", p.city], ["Homes", p.fact_homes], [p.fact_median_label || "Median sale", p.fact_median], ["HOA, typical", p.fact_hoa]]
         .filter(function (f) { return f[1]; });
@@ -305,7 +305,7 @@
       h.push('<section class="pcta"><p class="eyebrow">Own a home in ' + esc(hood || "the area") + "?</p>" +
         "<h2>What's your <em>" + esc(hood || "home") + "</em>" + (hood ? " home" : "") + " worth?</h2>" +
         "<p>Get a valuation based on real recent sales nearby, reviewed personally by Ralph.</p>" +
-        '<div class="btns"><a class="btn gold" href="/home-valuation">Home Valuation &rarr;</a><a class="btn ghost on-dark" href="/contact">Free Consultation &rarr;</a></div></section>');
+        '<div class="btns"><a class="btn gold" href="/home-valuation">Home Valuation &rarr;</a><a class="btn ghost on-dark" href="/contact">Talk with Ralph &rarr;</a></div></section>');
     }
 
     var title = plain(p.title).replace(/\.\s*$/, "");
