@@ -10,5 +10,12 @@
       "source": "/blog/:slug",
       "destination": "/api/post?slug=:slug"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/the-app",
+      "destination": "/",
+      "permanent": false
+    }
   ]
 }
