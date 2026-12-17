@@ -180,6 +180,8 @@
   .serving .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;padding-top:26px;padding-bottom:26px}
   .serving .label{font-family:var(--util);font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
   .serving .places{font-family:var(--disp);font-style:italic;font-size:clamp(1.1rem,2.1vw,1.5rem);color:var(--cream)}
+  .serving .where{display:flex;flex-direction:column;align-items:flex-end;gap:6px;text-align:right}
+  .serving .reloc{font-family:var(--util);font-size:.85rem;letter-spacing:.02em;color:rgba(245,241,234,.72)}
 
   /* ============ THE DIFFERENCE ============ */
   .difference{background:var(--cream);padding:clamp(80px,12vh,140px) 0}
@@ -370,6 +372,7 @@
     .foot-grid{grid-template-columns:1fr;gap:36px}
     .diff-grid{grid-template-columns:1fr;gap:30px}
     .serving .wrap{flex-direction:column;align-items:flex-start;gap:8px}
+    .serving .where{align-items:flex-start;text-align:left}
   }
   .nav-scrim{position:fixed;inset:0;background:rgba(26,26,26,.4);opacity:0;pointer-events:none;transition:opacity .4s;z-index:65}
   .nav-scrim.show{opacity:1;pointer-events:auto}
@@ -501,7 +504,7 @@
 <section class="serving">
   <div class="wrap">
     <span class="label">Proudly serving</span>
-    <span class="places">The Inland Empire &nbsp;&middot;&nbsp; Orange County &nbsp;&middot;&nbsp; Los Angeles</span>
+    <div class="where"><span class="places">Corona &nbsp;&middot;&nbsp; Eastvale &nbsp;&middot;&nbsp; Riverside &nbsp;&middot;&nbsp; Jurupa Valley &nbsp;&middot;&nbsp; Moreno Valley</span><span class="reloc">Also helping buyers relocating from Orange County and LA</span></div>
   </div>
 </section>
 <section class="difference" id="included">
@@ -520,7 +523,7 @@
     <div class="foot-brand">
       <div class="name">Ralph Richardson</div>
       <div class="tag">Results That Move You</div>
-      <p>Southern California listing agent with Keller Williams Realty, helping homeowners across the Inland Empire, Orange County, and Los Angeles move forward with confidence.</p>
+      <p>Southern California listing agent with Keller Williams Realty, helping homeowners in Corona, Eastvale, Riverside, Jurupa Valley, and Moreno Valley move forward with confidence.</p>
     </div>
     <div class="foot-col">
       <h4>Explore</h4>
