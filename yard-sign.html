@@ -123,6 +123,8 @@
   .brand .sub{font-family:var(--util);font-weight:400;font-size:.56rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-top:4px;transition:color .4s ease}
   .nav.scrolled .brand .name{color:var(--ink)}
   .nav.scrolled .brand .sub{color:var(--gold-deep)}
+  /* phones: no tagline under the name, so the name can be bigger */
+  @media (max-width:760px){.brand .sub{display:none}.brand .name{font-size:clamp(2rem,10vw,2.5rem)}}
   nav.links{display:flex;align-items:center;gap:clamp(14px,2vw,30px)}
   nav.links a{font-family:var(--util);font-weight:400;font-size:1rem;letter-spacing:.06em;color:var(--cream);position:relative;padding:4px 0;transition:color .4s ease}
   .nav.scrolled nav.links a{color:var(--ink)}
