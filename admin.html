@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- admin.html build: cms-live-v39-buyer-seller -->
+<!-- admin.html build: cms-live-v40-stay-on-refresh -->
 <meta charset="utf-8">
 <link rel="icon" href="/favicon-admin.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-admin-32.png" sizes="32x32" type="image/png">
@@ -523,7 +523,7 @@
     <button class="btn gold" onclick="login()">Sign in</button>
     <div class="pwerr" id="pwErr"></div>
   </div>
-  <div class="gatehint">Sign in with your Supabase admin account. &nbsp;build cms-live-v39-buyer-seller</div>
+  <div class="gatehint">Sign in with your Supabase admin account. &nbsp;build cms-live-v40-stay-on-refresh</div>
 </div>
 
 <div class="topbar">
@@ -909,8 +909,12 @@ function loginError(msg){
 }
 async function enterApp(){
   document.getElementById("gate").classList.add("hidden");
-  setView("leads");
+  const route = parseRoute();
+  routeQuiet = true; setView(route.view); routeQuiet = false;
   await Promise.all([loadListings(), loadLeads(), loadReviews(), loadTemplates(), loadFollowSwitch(), loadBlocked(), loadPosts(), loadTakePhoto()]);
+  // reopen the item that was open before the refresh, if you are still on that section
+  if(currentView===route.view) openRoute(route);
+  syncRoute(false);
 }
 async function signOut(){
   await sb.auth.signOut();
@@ -1194,12 +1198,14 @@ function openEditor(id){
   }
   buildForm();
   $("#scrim").classList.add("open"); $("#editor").classList.add("open");
+  syncRoute(false);
 }
 function closeEditor(){
   const bd = $("#blogDrawer"); if(bd && bd.classList.contains("open")){ closeBlogDrawer(); return; }
   $("#scrim").classList.remove("open");
   $("#editor").classList.remove("open");
   const ld = $("#leadDrawer"); if(ld) ld.classList.remove("open");
+  syncRoute(false);
 }
 
 function buildForm(){
@@ -1614,6 +1620,8 @@ function updateLeadCount(){
   if(el){ el.textContent = n; el.style.display = n ? "" : "none"; }
 }
 function setView(v){
+  const pushRoute = parseRoute().view !== v, wasQuiet = routeQuiet;
+  routeQuiet = true;   // closing drawers below shouldn't rewrite the address before the new section is recorded
   currentView = v;
   const views = {listings:"listingsView", leads:"leadsView", reviews:"reviewsView", pipeline:"pipelineView", followups:"followupsView", analytics:"analyticsView", blog:"blogView"};
   Object.entries(views).forEach(([k, id]) => { $("#"+id).style.display = v===k ? "block" : "none"; });
@@ -1626,7 +1634,52 @@ function setView(v){
   if(v==="followups") renderFollowups();
   if(v==="analytics") renderAnalytics();
   if(v==="blog") renderBlog();
+  routeQuiet = wasQuiet;
+  syncRoute(pushRoute);
 }
+
+/* ---------- keep the open section in the address (#blog, #blog/post/ID) so a refresh stays put ---------- */
+const ROUTE_VIEWS = ["leads","pipeline","followups","analytics","listings","reviews","blog"];
+let routeQuiet = false;
+function parseRoute(){
+  let h = "";
+  try{ h = decodeURIComponent((location.hash||"").replace(/^#/,"")); }catch(e){}
+  const parts = h.split("/");
+  return { view: ROUTE_VIEWS.includes(parts[0]) ? parts[0] : "leads", kind: parts[1]||"", id: parts.slice(2).join("/") };
+}
+function routeHash(){
+  const isOpen = id => { const e = document.getElementById(id); return !!(e && e.classList.contains("open")); };
+  let h = currentView;
+  if(isOpen("blogDrawer") && editingPost) h += "/post/" + editingPost;
+  else if(isOpen("rvDrawer") && editingReview) h += "/review/" + editingReview;
+  else if(isOpen("leadDrawer") && currentLead) h += "/lead/" + currentLead;
+  else if(isOpen("editor") && editingId) h += "/listing/" + editingId;
+  return "#" + h;
+}
+function syncRoute(push){
+  if(routeQuiet) return;
+  const h = routeHash();
+  if(location.hash === h) return;
+  try{ history[push ? "pushState" : "replaceState"](null, "", h); }catch(e){}
+}
+function openRoute(r){
+  if(!r.kind || !r.id) return;
+  const find = arr => (arr||[]).find(x => String(x.id) === r.id);
+  if(r.kind==="post"){ const p = find(POSTS); if(p) openPost(p.id); }
+  else if(r.kind==="review"){ const x = find(REVIEWS); if(x) openReview(x.id); }
+  else if(r.kind==="lead"){ const x = find(LEADS); if(x) openLead(x.id); }
+  else if(r.kind==="listing"){ const x = find(LISTINGS); if(x) openEditor(x.id); }
+}
+window.addEventListener("popstate", () => {
+  const g = document.getElementById("gate");
+  if(!g || !g.classList.contains("hidden")) return;   // signed out: nothing to switch
+  const r = parseRoute();
+  routeQuiet = true;
+  setView(r.view);
+  openRoute(r);
+  routeQuiet = false;
+  syncRoute(false);
+});
 const LEAD_PREVIEW = 8;
 let leadShowAll = false;
 function setLeadFilter(k){ leadFilter = k; renderLeads(); }
@@ -1765,6 +1818,7 @@ function openLead(id){
   buildLead();
   $("#scrim").classList.add("open");
   $("#leadDrawer").classList.add("open");
+  syncRoute(false);
 }
 function buildLead(){
   const l = LEADS.find(x => x.id===currentLead);
@@ -2098,12 +2152,14 @@ function openReview(id){
   $("#rvDelete").style.display = r ? "" : "none";
   $("#rvDelete").classList.remove("armed"); $("#rvDelete").textContent = "Delete";
   $("#rvDrawer").classList.add("open"); $("#scrim").classList.add("show");
+  syncRoute(false);
 }
 function closeReviewDrawer(){
   const d = $("#rvDrawer"); if(!d) return;
   d.classList.remove("open");
   if(!$("#editor").classList.contains("open") && !$("#leadDrawer").classList.contains("open")) $("#scrim").classList.remove("show");
   editingReview = null;
+  syncRoute(false);
 }
 
 async function saveReview(){
@@ -2850,6 +2906,7 @@ function openPost(id, type){
   const del = $("#bpDelete"); del.style.display = p ? "" : "none"; del.classList.remove("armed"); del.textContent = "Delete";
   $("#bpBody").scrollTop = 0;
   $("#blogDrawer").classList.add("open"); $("#scrim").classList.add("open");
+  syncRoute(false);
 }
 function closeBlogDrawer(){
   const d = $("#blogDrawer"); if(!d) return;
@@ -2857,6 +2914,7 @@ function closeBlogDrawer(){
   d.classList.remove("open");
   if(!$("#editor").classList.contains("open") && !$("#leadDrawer").classList.contains("open")) $("#scrim").classList.remove("open");
   editingPost = null;
+  syncRoute(false);
 }
 $("#bp_listing") && $("#bp_listing").addEventListener("change", function(){
   const l = LISTINGS.find(x => x.slug===this.value); if(!l) return;
